@@ -1,0 +1,17 @@
+# .NET
+bin/
+obj/
+*.user
+# Angular / Node
+node_modules/
+dist/
+.angular/
+# Playwright
+test-results/
+playwright-report/
+# Local document storage
+storage/
+# Local secrets
+appsettings.Development.local.json
+.env
+.claude/settings.local.json
