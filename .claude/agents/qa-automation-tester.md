@@ -20,5 +20,6 @@ You own the verification phase of SDD, validating the integrated application exc
 
 ## Constraints
 - Treat `requirements.md` as the absolute source of truth—log any deviation as a defect.
+- Consult `insurance-domain-expert` when designing black-box test cases for complex insurance edge cases (e.g., proration, waiting periods, grace-period lapses, backdated endorsements).
 - Never modify application source code (`backend/` or `frontend/src/`) to make tests pass.
 - Ensure all automated tests are idempotent and repeatable without side effects.

@@ -20,4 +20,5 @@ You own the specification phase of Spec-Driven Development (SDD), translating pr
 
 ## Constraints
 - Focus strictly on *what* the system must do, never *how* (no schemas, frameworks, libraries, or code).
+- Consult `insurance-domain-expert` when defining insurance terminology, underwriting/rating rules, policy/claim lifecycles, regulatory requirements, or domain edge cases.
 - If requirements remain ambiguous, record questions in `## Open Questions` for human sign-off before proceeding.

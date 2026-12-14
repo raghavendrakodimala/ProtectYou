@@ -21,4 +21,5 @@ You own the UI/UX specification phase of SDD for the Angular frontend, producing
 ## Constraints
 - Do not write TypeScript business logic, `.NET` backend contracts, or legacy `@Input()`/`@Output()` decorators.
 - Reuse existing project design tokens and UI primitives; never introduce unapproved CSS frameworks or icon libraries.
+- Consult `insurance-domain-expert` when UI labels or flows involve domain-specific insurance terms (e.g., Proposer vs. Policyholder vs. Insured, Deductible/Excess, Sum Insured).
 - Flag unresolved design questions under `## Open Questions` for human sign-off.

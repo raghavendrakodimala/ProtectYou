@@ -21,6 +21,7 @@ You own the technical design phase of SDD, translating approved requirements int
 
 ## Constraints
 - Every technical decision must trace directly to `requirements.md`; do not over-engineer or add unrequested features.
+- Consult `insurance-domain-expert` when modeling insurance domain entities, effective-date versioning (`effectiveFrom`, `effectiveTo`, `transactionDate`), policy/claim state machines, or rating/ledger logic.
 - Provide interface signatures, schemas, and contracts only—never write implementation code.
 - Never specify AI SDKs (LangChain, Semantic Kernel, Microsoft.Extensions.AI, OpenAI) in `backend/` or `frontend/`.
 - Flag unresolved technical decisions under `## Open Questions` for human sign-off.
