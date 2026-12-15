@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProtectYou Claims Workbench - motion demo (palette B, illustrative only)</title>
+<!-- Self-contained: no external links, fonts, scripts or CDN. Illustrates ui-spec.md §8.8 Motion. Not production code. -->
+<style>
+  :root {
+    --primary: #4338A8; --on-primary: #FFFFFF; --secondary-container: #BDEDE5; --on-secondary-container: #00201C;
+    --surface: #F8F8FC; --lowest: #FFFFFF; --container: #ECECF2; --on-surface: #1A1B21; --on-surface-variant: #45464F;
+    --outline: #75767F; --outline-variant: #C5C6D0; --topbar: #2A2275; --inverse-surface: #2F3036; --inverse-on-surface: #F1F0F7;
+    --error: #B3261E; --error-container: #F9DEDC; --on-error-container: #410E0B;
+    --blue-fill: #DCE8FA; --blue-stroke: #2F62B0; --blue-ink: #0D2D5C;
+    --green-fill: #D9F0DF; --green-stroke: #2E7D46; --green-ink: #0F3D1F;
+    /* M3 easing and durations (ui-spec §8.8) */
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --ease-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --d-short: 150ms; --d-medium: 200ms; --d-long: 250ms;
+  }
+  /* Reduced motion: OS setting, or the demo switch below. Transitions become instant; loops stop. */
+  @media (prefers-reduced-motion: reduce) { :root { --d-short: 0ms; --d-medium: 0ms; --d-long: 0ms; } .skeleton i { animation: none !important; } .spinner { animation: none !important; } }
+  html.reduce { --d-short: 0ms; --d-medium: 0ms; --d-long: 0ms; }
+  html.reduce .skeleton i, html.reduce .spinner { animation: none !important; }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 "Segoe UI", Arial, sans-serif; color: var(--on-surface); background: var(--surface); }
+  header { background: var(--topbar); color: #fff; padding: 12px 24px; display: flex; gap: 16px; align-items: center; }
+  header strong { font-weight: 500; font-size: 16px; }
+  .demo { background: #FFDDB4; color: #2C1600; border: 1px solid #8A5100; border-radius: 4px; padding: 0 6px; font-size: 12px; }
+  main { padding: 16px 24px 48px; max-width: 1100px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  section { background: var(--lowest); border: 1px solid var(--outline-variant); border-radius: 10px; padding: 14px 16px; }
+  h1 { grid-column: 1 / -1; font-size: 22px; font-weight: 400; margin: 4px 0 0; }
+  h2 { font-size: 15px; font-weight: 500; margin: 0 0 4px; }
+  p.spec { margin: 0 0 10px; color: var(--on-surface-variant); font-size: 12px; }
+  button { font: inherit; min-height: 32px; min-width: 24px; padding: 0 14px; border-radius: 16px; cursor: pointer; border: 1px solid var(--outline); background: var(--lowest); color: var(--primary); }
+  button.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  button:focus-visible, summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  button[disabled] { cursor: default; opacity: .7; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* Dialog: fade + scale 0.95 -> 1; open 200 ms decelerate, close 150 ms accelerate */
+  dialog { border: 0; border-radius: 16px; padding: 20px 24px; width: min(480px, 92vw); color: var(--on-surface);
+           opacity: 0; transform: scale(.95); transition: opacity var(--d-short) var(--ease-accel), transform var(--d-short) var(--ease-accel), overlay var(--d-short) allow-discrete, display var(--d-short) allow-discrete; }
+  dialog[open] { opacity: 1; transform: none; transition-duration: var(--d-medium); transition-timing-function: var(--ease-decel); }
+  @starting-style { dialog[open] { opacity: 0; transform: scale(.95); } }
+  dialog::backdrop { background: rgb(0 0 0 / 0); transition: background var(--d-medium) var(--ease-standard), overlay var(--d-medium) allow-discrete, display var(--d-medium) allow-discrete; }
+  dialog[open]::backdrop { background: rgb(0 0 0 / .32); }
+  @starting-style { dialog[open]::backdrop { background: rgb(0 0 0 / 0); } }
+
+  /* Refusal banner: slide 8 px + fade, 200 ms decelerate */
+  .banner { display: flex; gap: 10px; align-items: center; margin: 10px 0 0; padding: 8px 12px; border: 1.5px solid var(--error); border-left-width: 5px; border-radius: 6px; background: var(--error-container); color: var(--on-error-container);
+            transition: opacity var(--d-medium) var(--ease-decel), transform var(--d-medium) var(--ease-decel); }
+  .banner[hidden] { display: none; }
+  .banner.enter { opacity: 0; transform: translateY(-8px); }
+
+  /* Accordion: grid rows 0fr -> 1fr, 200 ms standard; chevron rotates */
+  .acc-head { display: flex; gap: 8px; align-items: center; width: 100%; justify-content: flex-start; border-radius: 6px; color: var(--on-surface); }
+  .chev { display: inline-block; transition: transform var(--d-medium) var(--ease-standard); }
+  [aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--d-medium) var(--ease-standard); }
+  .acc-body.open { grid-template-rows: 1fr; }
+  .acc-body > div { overflow: hidden; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--outline-variant); font-size: 13px; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--on-surface-variant); font-weight: 400; background: var(--container); }
+
+  /* Status chip: colour cross-fade 200 ms, only after the server confirms */
+  .chip { display: inline-flex; gap: 4px; align-items: center; border: 1px solid; border-radius: 8px; padding: 1px 8px; font-size: 12px;
+          transition: background-color var(--d-medium) var(--ease-standard), border-color var(--d-medium) var(--ease-standard), color var(--d-medium) var(--ease-standard); }
+  .chip.requested { background: var(--blue-fill); border-color: var(--blue-stroke); color: var(--blue-ink); }
+  .chip.confirmed { background: var(--green-fill); border-color: var(--green-stroke); color: var(--green-ink); }
+
+  /* Skeleton: shimmer 1.5 s loop; static block under reduced motion */
+  .skeleton { display: grid; gap: 8px; margin-top: 8px; }
+  .skeleton i { display: block; height: 14px; border-radius: 4px; background: linear-gradient(90deg, var(--container) 0%, #F6F6FA 50%, var(--container) 100%); background-size: 200% 100%; animation: shimmer 1.5s linear infinite; }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
+
+  /* Snackbar: rise 8 px + fade; 200 ms in (decelerate), 150 ms out (accelerate) */
+  .snack { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 8px); opacity: 0; background: var(--inverse-surface); color: var(--inverse-on-surface);
+           padding: 12px 16px; border-radius: 6px; transition: opacity var(--d-short) var(--ease-accel), transform var(--d-short) var(--ease-accel); pointer-events: none; }
+  .snack.show { opacity: 1; transform: translate(-50%, 0); transition-duration: var(--d-medium); transition-timing-function: var(--ease-decel); }
+
+  /* Button busy: spinner fades in 100 ms; label changes; under reduced motion a static hourglass */
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .money { font-variant-numeric: tabular-nums; }
+  footer { grid-column: 1 / -1; color: var(--on-surface-variant); font-size: 12px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<header><strong>ProtectYou Claims Workbench</strong><span class="demo">DEMO</span><span style="margin-left:auto;font-size:12px">Motion demo · palette B · illustrative, not production code</span></header>
+<main>
+  <h1>Motion demo (ui-spec §8.8)</h1>
+  <section style="grid-column:1/-1">
+    <div class="row">
+      <label><input type="checkbox" id="reduce"> Simulate "reduce motion" (the OS setting <code>prefers-reduced-motion: reduce</code> also applies)</label>
+    </div>
+    <p class="spec" id="osnote"></p>
+  </section>
+
+  <section>
+    <h2>M-01 Dialog open / close</h2>
+    <p class="spec">Fade + scale 0.95→1. Open 200 ms emphasized-decelerate; close 150 ms emphasized-accelerate. Focus moves into the dialog at once, not after the animation.</p>
+    <button id="openDlg">Set reserve</button>
+  </section>
+
+  <section>
+    <h2>M-08 Refusal banner</h2>
+    <p class="spec">Slides down 8 px and fades in, 200 ms decelerate. The text is in a <code>role="alert"</code> region, announced at once.</p>
+    <button id="refuse">Approve (simulate refusal)</button>
+    <div class="banner" id="banner" role="alert" hidden><span aria-hidden="true">✕</span><span>Updated by Adjuster B at 10:15 UTC. Review the changes and try again.</span><button style="margin-left:auto">Reload claim</button></div>
+  </section>
+
+  <section>
+    <h2>M-03 Section expand (dashboard money tile)</h2>
+    <p class="spec">Height via grid rows 0fr→1fr, 200 ms standard; chevron rotates 90°. Amounts appear at once, never counted up.</p>
+    <button class="acc-head" aria-expanded="false" aria-controls="gbp" id="accBtn"><span class="chev" aria-hidden="true">▸</span> GBP · Outstanding <span class="money">GBP 5,400.00</span></button>
+    <div class="acc-body" id="gbp"><div>
+      <table><caption class="sr-only">GBP outstanding by market and line</caption><thead><tr><th scope="col">Market · line</th><th scope="col">Indemnity (GBP)</th><th scope="col">Expense (GBP)</th><th scope="col">Total (GBP)</th></tr></thead>
+      <tbody><tr><td>UK Motor</td><td>GBP 4,900.00</td><td>GBP 500.00</td><td>GBP 5,400.00</td></tr></tbody></table>
+    </div></div>
+  </section>
+
+  <section>
+    <h2>M-04 Status change after server confirmation · M-07 Button busy</h2>
+    <p class="spec">The button shows "Sending…" with a spinner (100 ms fade) while in flight; the chip cross-fades 200 ms only when the response arrives. No optimistic change.</p>
+    <div class="row"><span>Payment #4</span><span class="chip requested" id="chip"><span aria-hidden="true">◷</span><span id="chipText">Requested</span></span>
+      <button class="primary" id="send">Send payment</button></div>
+    <div class="sr-only" role="status" id="live"></div>
+  </section>
+
+  <section>
+    <h2>M-05 Skeleton loader</h2>
+    <p class="spec">Shown only if loading takes more than 300 ms. Shimmer 1.5 s linear loop; static grey blocks under reduced motion. <code>aria-busy="true"</code> on the region.</p>
+    <button id="load">Reload list</button>
+    <div id="listArea" aria-busy="false"><p class="money" style="margin:8px 0 0">UK-MOT-000123 · Approved · GBP 3,000.00</p></div>
+  </section>
+
+  <section>
+    <h2>M-06 Snackbar</h2>
+    <p class="spec">Rises 8 px and fades in, 200 ms; leaves in 150 ms. Polite live region; the view also shows the change.</p>
+    <button id="snackBtn">Save reserve</button>
+  </section>
+
+  <footer>Route transition (M-02, 150 ms fade of the main content only) is not shown here. Durations and easings are the defaults in ui-spec.md §8.8.</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle" style="font-size:18px;font-weight:400;margin:0 0 12px">Set reserve · UK-MOT-000123</h2>
+  <label for="nt" style="display:block;font-size:12px;color:var(--on-surface-variant)">New total <span aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+  <div class="row" style="margin:4px 0 16px"><span aria-hidden="true">GBP</span><input id="nt" value="4000.00" inputmode="decimal" style="font:inherit;padding:6px 8px;border:1px solid var(--outline);border-radius:4px" aria-describedby="ntHint"><span id="ntHint" style="font-size:12px;color:var(--on-surface-variant)">Amount in GBP</span></div>
+  <div class="row" style="justify-content:flex-end"><button id="closeDlg">Cancel</button><button class="primary" id="saveDlg">Save reserve</button></div>
+</dialog>
+<div class="snack" id="snack" role="status" aria-live="polite"></div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const note = () => { $("osnote").textContent = mq.matches ? "Your operating system asks for reduced motion: every transition below is instant and loops are static." : "Your operating system does not ask for reduced motion."; };
+  note(); mq.addEventListener("change", note);
+  $("reduce").addEventListener("change", (e) => document.documentElement.classList.toggle("reduce", e.target.checked));
+  const reduced = () => mq.matches || document.documentElement.classList.contains("reduce");
+
+  $("openDlg").onclick = () => { $("dlg").showModal(); $("nt").focus(); };
+  $("closeDlg").onclick = () => $("dlg").close();
+  $("saveDlg").onclick = () => { $("dlg").close(); snack("Reserve updated"); };
+
+  $("refuse").onclick = () => {
+    const b = $("banner"); b.hidden = true; b.classList.add("enter");
+    requestAnimationFrame(() => { b.hidden = false; requestAnimationFrame(() => b.classList.remove("enter")); });
+  };
+
+  $("accBtn").onclick = (e) => {
+    const btn = e.currentTarget, open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", String(open)); $("gbp").classList.toggle("open", open);
+  };
+
+  $("send").onclick = () => {
+    const btn = $("send"); if (btn.disabled) return;
+    btn.disabled = true;
+    btn.innerHTML = (reduced() ? '<span aria-hidden="true">⧗ </span>' : '<span class="spinner" aria-hidden="true"></span>') + "Sending…";
+    $("live").textContent = "Sending payment #4.";
+    setTimeout(() => { // simulated server confirmation
+      const chip = $("chip"); chip.classList.replace("requested", "confirmed");
+      chip.firstElementChild.textContent = "✓"; $("chipText").textContent = "Confirmed · SIM-000124";
+      btn.innerHTML = "Send payment"; btn.hidden = true;
+      $("live").textContent = "Payment #4 confirmed, reference SIM-000124.";
+    }, 1200);
+  };
+
+  $("load").onclick = () => {
+    const area = $("listArea"); area.setAttribute("aria-busy", "true");
+    const slow = setTimeout(() => { area.innerHTML = '<div class="skeleton" aria-hidden="true"><i></i><i style="width:80%"></i><i style="width:60%"></i></div>'; }, 300);
+    setTimeout(() => { clearTimeout(slow); area.innerHTML = '<p class="money" style="margin:8px 0 0">UK-MOT-000123 · Approved · GBP 3,000.00</p>'; area.setAttribute("aria-busy", "false"); }, 1800);
+  };
+
+  $("snackBtn").onclick = () => snack("Reserve updated");
+  let t;
+  function snack(text) {
+    const s = $("snack"); s.textContent = text; s.classList.add("show");
+    clearTimeout(t); t = setTimeout(() => s.classList.remove("show"), 4000);
+  }
+</script>
+</body>
+</html>

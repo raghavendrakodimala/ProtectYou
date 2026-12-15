@@ -267,7 +267,7 @@ The later or more specific statement was kept in the domain rules. To confirm in
 | NFR-12g | Moving between screens until data is shown: **≤ 500 ms** | Caseload to claim page and back, D1, warm (app already loaded) | Playwright timing from click until the data-loaded marker is visible |
 | NFR-12h | Action until the updated claim is shown: **≤ 500 ms** | Submit to "confirmed and claim updated" (NFR-04); D1, warm | Playwright timing |
 | NFR-12i | First app load (Largest Contentful Paint): **≤ 1.5 s warm, ≤ 2.5 s cold** | Production build served locally; cold = new browser profile, nothing cached | One Lighthouse desktop run recorded in the README; Angular CLI size budgets enforced at build time (initial bundle ≤ 1 MB raw) |
-| NFR-12j | 10 MB document upload: **≤ 3 s** from submit until stored and listed; a file over 10 MB is refused **≤ 300 ms** after the server receives its headers, and the browser refuses it before sending | Local disk; Windows Defender real-time scanning on | Integration test uploading a generated 10 MB file, plus a Playwright check |
+| NFR-12j | 10 MB document upload: **≤ 3 s** from submit until stored and listed, per 10 MB file (a repairer message with up to 3 files, H49: about 9 s); a file over 10 MB is refused **≤ 300 ms** after the server receives its headers, and the browser refuses it before sending | Local disk; Windows Defender real-time scanning on | Integration test uploading a generated 10 MB file, plus a Playwright check |
 | NFR-12k | Document download: **first byte ≤ 300 ms, whole 10 MB file ≤ 2 s** | Local disk | Same integration test |
 | NFR-12l | API cold start: **first answered request ≤ 5 s after the process starts** | Includes database connection and startup checks | Manual measurement, recorded in the README (report only) |
 | NFR-18 | Browsers: **current and previous major version of desktop Chrome and Edge** supported and tested. **Current Firefox best effort**, smoke-tested only if time allows. **Safari, mobile and tablet not supported** (declared limitation). Screen: **designed for 1280×720 or larger at 100% zoom**; for WCAG 2.1 AA (NFR-01) content still reflows at 400% zoom; wide data tables may scroll sideways (WCAG 1.4.10 allows this) | — | Playwright on Chromium and Edge (`msedge` channel), 1280×720 window; a manual 400% zoom check feeds the accessibility review |
@@ -288,3 +288,11 @@ The later or more specific statement was kept in the domain rules. To confirm in
 5. **Each command runs as one short transaction:** row-version check against stale updates, a unique key that blocks duplicate payment instructions, and the audit record written in the same transaction. No external locks or queues.
 6. **Uploads are streamed to disk**, not held whole in memory. Request size limit just above 10 MB. The file is written to a temporary location and becomes visible only once its metadata row commits (all-or-nothing, NFR-07); orphaned temporary files are cleaned up. Downloads are streamed.
 7. **The front end uses lazy-loaded routes and enforced bundle size budgets**, keeping the first-load target achievable.
+
+## 7. Security decisions at the Phase 2 design review (product owner, 2026-12-15)
+
+| ID | Decision |
+|---|---|
+| SEC-OQ-1 | **Add a CI workflow** (GitHub Actions, on push): build, unit and integration tests, `npm audit` and NuGet vulnerability audit, and the AI-SDK deny-list check. Local `/verify-sdd-slice` remains the per-task gate. |
+| SEC-OQ-2 | **CSP `style-src 'self' 'unsafe-inline'`** with `script-src 'self'` kept strict and critical-CSS inlining off (SEC-04 option A). A demo trade-off declared in the README; a Playwright check fails on any CSP violation. |
+| SEC-OQ-3 | The production gaps listed in `specs/features/claims-workbench/security-review.md` are **declared as known limitations in the README**, each with one line on what production would do. They are not built. |

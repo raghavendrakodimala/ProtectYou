@@ -163,3 +163,16 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
   - H44 payment approval (stretch 2), researched against real insurers' authority limits;
   - H45 performance targets: the human challenged the analyst's 2-second target as too slow; the solution architect agreed and set 200–300 ms for server responses, with realistic exceptions for first load and uploads.
 - **Your words:** _(human-written — to fill in)_
+
+## 010 — Phase 2 design, review loop and approval
+- **Date:** 2026-12-15 to 2026-12-16 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **AI output:**
+  - `solution-architect` wrote the high-level design (context, component and deployment UML, layering, technology choices, performance and security targets) with ADR-0001 to ADR-0014;
+  - `lead-engineer` wrote the low-level design (domain classes, state machines, sequence diagrams, data model, API contracts, Angular state tree);
+  - `software-architect` reviewed the low-level design over three rounds plus a final check and approved revision 6;
+  - `solution-architect` signed off business fit, and `devops-security-engineer` approved the security review;
+  - `ux-ui-designer` wrote `ui-spec.md` with Excalidraw wireframes and colour mockups;
+  - `project-manager` wrote `tasks.md` (110 MVP tasks and 12 stretch tasks); `lead-engineer` audited it, asked for changes, and passed it on re-audit.
+- **Human decisions:** H46–H51 (dashboard period, reopen reasons with total, period by reported date, up to 3 documents per repairer message, re-approval of a reopened claim, warning when excess is due but not deducted). The repository was moved out of OneDrive before implementation. Phase 2 approved on 2026-12-16.
+- **AI draft of the why:** Separating the people who write the design from the person who reviews it means mistakes are caught by someone who did not make them. Each review round found real problems that would otherwise have reached the code. Breaking the work into small tasks, each with a command that proves it works, means progress can be checked step by step and nothing is built that the design does not name.
+- **Your words:** _(human-written — to fill in)_
