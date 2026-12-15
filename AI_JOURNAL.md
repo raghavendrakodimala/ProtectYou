@@ -144,3 +144,22 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
   - new decline reason InformationNotProvided.
 - **AI draft of the why:** Business people must be able to read and challenge the rules without wading through software terms, and developers need the technical detail in one place they can design from. Splitting the two keeps each readable. The workflow check matters because rules written topic by topic can each look right while the journey between them breaks. Walking a claim end to end, including awkward cases like an absent colleague or a failed payment, is how those breaks show up before any code exists.
 - **Your words:** _(human-written — to fill in)_
+
+## 009 — Regulatory research, role boundaries, and the Phase 1 SRS
+- **Date:** 2026-12-15 · **Your time:** _(fill in)_ · *AI-drafted log*
+- **Research:** the SME researched the unconfirmed assumptions, and a separate agent read primary sources directly. Corrections found:
+  - India surveyor threshold INR 50,000 on loss before excess (was 20,000 on net reserve);
+  - India settlement clock runs from the final survey report;
+  - the "7 days" figure has two meanings;
+  - the "no rejection for missing documents" rule is confirmed only for health insurance.
+  Decisions H39–H42; confidence labels toned down.
+- **Process changes by the human:**
+  - engineers must conform to the design including UML;
+  - design roles split: solution architect writes the high-level design and signs off business fit, lead engineer writes the low-level design, a new software architect reviews it in a loop until approved, full-stack engineer implements only;
+  - each agent definition lists what it owns, never does, and hands off.
+- **Phase 1:** the business analyst wrote `specs/features/claims-workbench/requirements.md` as an SRS. The SME found three real errors, including a reserve that could be cut below waiting payments (a gap in the domain rules themselves) and a letter failure that would have undone a closure. Fixes applied; 93 stories merged to 69 with no scope cut.
+- **Human decisions:**
+  - H43 Manager starts on All open claims;
+  - H44 payment approval (stretch 2), researched against real insurers' authority limits;
+  - H45 performance targets: the human challenged the analyst's 2-second target as too slow; the solution architect agreed and set 200–300 ms for server responses, with realistic exceptions for first load and uploads.
+- **Your words:** _(human-written — to fill in)_

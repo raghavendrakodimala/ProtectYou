@@ -36,7 +36,7 @@
 | DOM-03 | Test: money and status commands on a Closed claim rejected (`CLAIM_CLOSED`); appends succeed. Late-invoice handling needs no special code: reopen with reason text (W13). |
 | DOM-35 | Test: unassigned `Lodged` claims appear in the "Unassigned" tab for all adjusters. Pick up sets the assignee in the same command. |
 | DOM-52 | Non-assignee gets a 403-style domain error `NOT_ASSIGNEE`; its message points to Take over. Reopen fields: `reopenCount` + 1. Reopen allowed for every outcome including `Duplicate` (H33). |
-| DOM-73 | `BackToAssessment` rejected with `PAYMENT_PENDING` while any Indemnity payment is `Requested` (W4). Test: Approved claim with a Requested Indemnity payment cannot go back to assessment; with only a Requested Expense payment it can. |
+| DOM-73 | `BackToAssessment` rejected with `PAYMENT_PENDING` while any Indemnity payment is `Requested` (W4), or `Authorised` once Stretch 2 is built (close likewise). Test: Approved claim with a Requested Indemnity payment cannot go back to assessment; with only a Requested Expense payment it can. |
 | DOM-85 | Reopen writes **no** reserve movement: after the close `Release`, each cost type's total already equals paid, so outstanding is 0 (W1). Approve guard checks Indemnity **outstanding** > 0, not reserve (DOM-81). Test: reopened claim with paid Indemnity cannot be approved until the reserve is raised above paid. |
 | DOM-106 | `TakeOver(reason)` command (H32). Preconditions: claim open (not `Closed`), assigned, assignee ≠ acting user, acting user role Adjuster. It is an **assignment change**, so it carries the claim version (DOM-49/51) and bumps it. Sets assignee; follow-up date, reserves and Requested payments untouched. One audit event `TakenOver` with `previousAssignee`, `newAssignee`, reason. Manager → `ROLE_NOT_PERMITTED`. Error code for invalid target (closed, unassigned, already yours) to be named in design.md. Tests: take over then send the former assignee's Requested payment succeeds; stale version rejected. |
 | DOM-107 | Read endpoints (Adjuster and Manager): get claim by exact claim number (open or closed); Closed claims list with outcome and final paid per cost type (derived). "All open claims" gains an assignee column and an `assignee` filter (H34). Paging/sorting decided in design.md. |
@@ -57,6 +57,7 @@
 | DOM-18 | **Timestamps are UTC.** Date of loss, inception, expiry, cancellation date are **date-only types** end to end. No time-zone conversion in MVP (OR-6). Test: loss on expiry date covered, day after not. Follow-up "today" is the UTC date. Elapsed-hour thresholds computed in UTC. |
 | DOM-50 | Financial commands check outstanding inside the same transaction as the write, under the version check. Test: parallel payments never exceed the reserve. |
 | DOM-67 | Payment saved as `Requested` with its idempotency key. The `PAYMENT_EXCEEDS_OUTSTANDING` error payload carries `gross`, `excessApplied`, `net` and `availableToPay` so the UI shows them together (choice 1). |
+| DOM-69 (Stretch 2, H44) | **Thresholds** held in per-market configuration (one amount per market/currency: GBP 5,000; EUR 6,000; INR 500,000; AUD 10,000; USD 7,500), part of the config seam (§1.12); never hard-coded. **Approval check** at request time, inside the **same transaction** as the payment insert and under the claim row-version check (DOM-50): `requiresApproval = net >= threshold OR (confirmedNet + requestedNet + authorisedNet + net) >= threshold`, summed across both cost types, per claim currency. Recommendation (design.md decides): keep the result on the payment (e.g. `requiresApproval`) so the UI and the send guard do not recompute it against a later threshold. **Approve / Reject** are payment state transitions (`Requested → Authorised`, `Requested → Rejected`), each a command carrying the claim version, bumping it, and writing one audit event in the same transaction with `approverId`, `decidedAt` (UTC), `thresholdInForce`, `amountAtDecision` and, for reject, `reason` (10–1000). Approve/Reject are idempotent per payment like Send/Cancel (DOM-72). **Authorisation:** Approve/Reject allowed for role Manager only (others → `NOT_PERMITTED_TO_APPROVE`); Manager remains `ROLE_NOT_PERMITTED` on every other command. Requester ≠ approver is guaranteed by role (Manager cannot request) and also asserted in the domain model. **Send guard:** Send on a payment with `requiresApproval` still in `Requested` → `APPROVAL_REQUIRED`; Send from `Authorised` re-runs the available-to-pay check (`PAYMENT_EXCEEDS_OUTSTANDING`). Cancel allowed from `Requested` and `Authorised`. Available to pay, reserve floor (DOM-08), remaining excess (DOM-88) and the `PAYMENT_PENDING` guards (DOM-73) treat `Authorised` like `Requested`; `Rejected` like `Cancelled`. Allowed-actions list (DOM-01) gains Approve/Reject for the Manager on a payment awaiting approval. No expiry, no new flag. Tests: at, just below and just above each threshold for both checks; split payments that together reach the threshold; requester cannot approve; reject without reason; send while awaiting approval; reserve lowered after approval then send refused; take over keeps the approval. |
 | DOM-70 | Sim reference format `SIM-…`; `confirmedAt` in UTC; reason code `SimulatedRejection`. No real bank call. |
 | DOM-72 | Send and Cancel idempotent per payment; repeat Send on `Confirmed` returns the original result. Key checked before version check (C12). |
 | DOM-74 | `requestedAt`, `confirmedAt` in UTC; value date = `confirmedAt`. Each transition writes one audit event in the same transaction (DOM-39). **Each payment transition bumps the claim version** (it changes paid or available to pay). |
@@ -140,6 +141,9 @@ Each guard has a stable domain error code and message; each guard test asserts i
 | `PAYMENT_WITHIN_EXCESS` | DOM-89 |
 | `PAYMENT_PENDING` | DOM-73 |
 | `STALE_VERSION` | DOM-49 |
+| `APPROVAL_REQUIRED` | DOM-69, Stretch 2 (send while awaiting approval) |
+| `NOT_PERMITTED_TO_APPROVE` | DOM-69, Stretch 2 (approve or reject by anyone other than the Claims Manager) |
+| `REJECT_REASON_REQUIRED` | DOM-69, Stretch 2 (reject with a missing, too short or too long reason) |
 | Reason codes / events (not errors) | `SimulatedRejection` (DOM-70), `NotificationFailed` (DOM-78) |
 
 The domain document's §4.18 refusal table lists further guards (Indemnity outstanding > 0 to approve, wrong payee, currency/decimals, reserve below paid, outcome mismatch, invalid Duplicate, OutsidePolicyPeriod without coverage alert, missing decline reason or customer explanation, invalid take-over target, file type/size, reason length, past follow-up date). Back to assessment with a Requested Indemnity payment reuses `PAYMENT_PENDING`. "Reopen Duplicate" is no longer a guard (H33). Codes for the others are to be named in design.md.
@@ -156,7 +160,7 @@ The domain document's §4.18 refusal table lists further guards (Indemnity outst
 
 ### 1.12 Config seam (H12, H20, S10)
 
-One config holds: reference date rule (UTC calendar date), pick-up threshold (48 h), payment-needs-action threshold (`paymentNeedsActionHours`, 48 h = 2 days, per market), follow-up rule, decline reason list (with per-market exclusions: `InformationNotProvided` excluded for IN, H42), complaints-body line per market (H39), ageing buckets, `regulatorySettlementDays[IN]` (30), `surveyorThreshold[IN, Motor]` (INR 50,000, compared with Indemnity reserve plus policy excess), payment-approval threshold per currency (stretch 2), notification trigger list, token expiry, and the currency table (code → minor units). AI may tune values and log them; adding or removing a rule or flag is a domain change (ask). Production: per-market and per-line SLAs (S10).
+One config holds: reference date rule (UTC calendar date), pick-up threshold (48 h), payment-needs-action threshold (`paymentNeedsActionHours`, 48 h = 2 days, per market), follow-up rule, decline reason list (with per-market exclusions: `InformationNotProvided` excluded for IN, H42), complaints-body line per market (H39), ageing buckets, `regulatorySettlementDays[IN]` (30), `surveyorThreshold[IN, Motor]` (INR 50,000, compared with Indemnity reserve plus policy excess), payment-approval threshold per market (Stretch 2, H44: GBP 5,000, EUR 6,000, INR 500,000, AUD 10,000, USD 7,500; compared at or above with the payment net and with the claim's paid + Requested + Authorised total), notification trigger list, token expiry, and the currency table (code → minor units). AI may tune values and log them; adding or removing a rule or flag is a domain change (ask). Production: per-market and per-line SLAs (S10).
 
 ### 1.13 Bounded contexts and architecture (DOM-60, H21)
 
@@ -180,6 +184,7 @@ One config holds: reference date rule (UTC calendar date), pick-up threshold (48
 | H20 | Escalation | AI decides technical choices inside the approved specs and logs them; asks the human about any scope or domain-rule change, plus the two approval gates. Threshold values are config (AI may tune and log); adding/removing a rule or flag is a domain change. | n/a (process) |
 | H21 | Architecture direction | See §1.13. | n/a (human direction) |
 | H24 | Login (technical part) | See §1.1. | Yes |
+| H45 | Performance and browsers | Performance targets and browsers accepted as recommended by the solution architect, including the optional 5,000-claim stress run (report only); Firefox best effort. See §6. | Solution architect recommendation accepted |
 | H31 | Time budget | Build estimate about 8–9.5 h (build, tests, README, journal), **deliberately exceeding** the brief's 2–3 h target and 5 h hard cap (OR-9). Product owner chose to exceed and **declare it in the README**: actual build time, total elapsed time, and why. Scope order is in the domain rules §9. Supersedes H1. | No (SME flagged budget risk) |
 
 ---
@@ -234,3 +239,52 @@ The later or more specific statement was kept in the domain rules. To confirm in
 7. **Insured vs R18:** resolved (choice 7): policyholder and claimant are two roles (two references on the claim, possibly the same person); no separate insured field (S11).
 8. **DOM-07** test said "fails with 422" while DOM-49/OR-2 defer HTTP mapping to design. Treated as design-open.
 9. **DOM-37:** line, claim-age and outstanding filters were listed but the MVP subset was status and market only; the rest shown as Later.
+
+---
+
+## 6. Performance and browser targets (solution architect, H45)
+
+**Decision H45:** Performance targets and browsers accepted as recommended by the solution architect, including the optional 5,000-claim stress run (report only); Firefox best effort. These replace the requirements' single NFR-12 figure (OQ-11) with NFR-12a to NFR-12l, and set NFR-18. 200–300 ms is the target for server response time (p95) and for how fast the screen reacts to a click; it is not the target for the first app load or a 10 MB upload.
+
+### 6.1 Assumptions (apply to every row)
+
+- **Machine:** one developer laptop, 4+ cores, 16 GB RAM, SSD. API, PostgreSQL 18 and the browser all run on it. API built in Release mode, Angular production build, PostgreSQL default configuration.
+- **Baseline data (D1):** the demo seed, up to 500 claims with their audit history. Thresholds are asserted only on D1.
+- **Stress data (D2, optional):** 5,000 claims, about 50 audit events each (about 250,000 audit rows), 3 currencies, generated by a dev-only seed option. Results are reported in the README, not pass/fail.
+- **Warm vs cold:** "warm" means after one warm-up call per endpoint (code compiled, data model built, connection pool filled). Every target is warm unless the row says cold.
+- **One user at a time** (a demo), plus the two-window concurrency scenario. No load test.
+
+### 6.2 Targets
+
+| ID | Target | Condition | How measured |
+|---|---|---|---|
+| NFR-12a | API reads: **p95 ≤ 200 ms, p99 ≤ 400 ms** | Caseload list (one page, flags computed at read time, "as of" time), claim summary (derived balances per cost type and currency) and claim history page; D1, warm | Performance-tagged integration test: real PostgreSQL with the seed, API hosted in the test process, 20 warm-up calls then 200 timed calls per endpoint, assert p95 and p99 |
+| NFR-12b | Search: **p95 ≤ 300 ms** | Search by claim number (exact match, H34), first page of results; D1, warm | Same harness |
+| NFR-12c | All open claims summary (totals per currency, never added across currencies): **p95 ≤ 300 ms** | D1, warm | Same harness |
+| NFR-12d | Commands: **p95 ≤ 300 ms, p99 ≤ 500 ms** | Status change, reserve change, payment request, send and cancel, assignment. Each includes the row-version check, the idempotency check, one all-or-nothing transaction and the audit record. Refusals (stale version, duplicate instruction, rule breach) meet the same budget. D1, warm | Same harness, with a fresh claim or a fresh idempotency key on each call |
+| NFR-12e | Stress set: reads and commands **p95 ≤ 500 ms**, dashboard **p95 ≤ 1 s** | D2, warm | The same tests run against D2; results in the README (report only) |
+| NFR-12f | Click to visible feedback (Interaction to Next Paint): **≤ 200 ms** at p75 | Any click or keypress (opening a dialog, starting a confirmation, showing a validation error); warm | Playwright smoke test collecting web-vitals INP, plus one manual Chrome DevTools trace |
+| NFR-12g | Moving between screens until data is shown: **≤ 500 ms** | Caseload to claim page and back, D1, warm (app already loaded) | Playwright timing from click until the data-loaded marker is visible |
+| NFR-12h | Action until the updated claim is shown: **≤ 500 ms** | Submit to "confirmed and claim updated" (NFR-04); D1, warm | Playwright timing |
+| NFR-12i | First app load (Largest Contentful Paint): **≤ 1.5 s warm, ≤ 2.5 s cold** | Production build served locally; cold = new browser profile, nothing cached | One Lighthouse desktop run recorded in the README; Angular CLI size budgets enforced at build time (initial bundle ≤ 1 MB raw) |
+| NFR-12j | 10 MB document upload: **≤ 3 s** from submit until stored and listed; a file over 10 MB is refused **≤ 300 ms** after the server receives its headers, and the browser refuses it before sending | Local disk; Windows Defender real-time scanning on | Integration test uploading a generated 10 MB file, plus a Playwright check |
+| NFR-12k | Document download: **first byte ≤ 300 ms, whole 10 MB file ≤ 2 s** | Local disk | Same integration test |
+| NFR-12l | API cold start: **first answered request ≤ 5 s after the process starts** | Includes database connection and startup checks | Manual measurement, recorded in the README (report only) |
+| NFR-18 | Browsers: **current and previous major version of desktop Chrome and Edge** supported and tested. **Current Firefox best effort**, smoke-tested only if time allows. **Safari, mobile and tablet not supported** (declared limitation). Screen: **designed for 1280×720 or larger at 100% zoom**; for WCAG 2.1 AA (NFR-01) content still reflows at 400% zoom; wide data tables may scroll sideways (WCAG 1.4.10 allows this) | — | Playwright on Chromium and Edge (`msedge` channel), 1280×720 window; a manual 400% zoom check feeds the accessibility review |
+
+### 6.3 Measurement approach
+
+- Performance tests live in their own test category and run **on demand**, not in the normal test run.
+- Measured figures are written into the README; that section also answers the brief's rubric item on "operational realities (latency…)" (B15).
+- Thresholds are asserted for D1 only; D2, Lighthouse and cold start are report-only.
+- Optional: a `Server-Timing` response header so browser developer tools show where the time goes.
+
+### 6.4 Architectural implications (high level; the lead engineer decides the details)
+
+1. **Lists are paginated on the server** (25–50 rows a page). Sorting and filtering happen in SQL. No screen ever loads all claims.
+2. **Flags are computed at read time, inside the database query**, one query per list page, using the reference "now". Nothing is precomputed or cached as a materialized view, which keeps NFR-04 (freshness) and NFR-14 (testability) simple. Revisit only if D2 misses its budget.
+3. **Indexes support the flag and list queries:** assignee + status, follow-up date, payment status + requested-at, the unique claim number, and the search columns. Simple prefix indexes; add `pg_trgm` only if "contains" search turns out to be required.
+4. **No N+1 queries.** Reads project straight into response objects with one database round trip per list or summary. Derived balances and per-currency totals are SQL aggregates grouped by currency and cost type. The claim history loads separately and is paginated, so a long history does not slow the claim summary.
+5. **Each command runs as one short transaction:** row-version check against stale updates, a unique key that blocks duplicate payment instructions, and the audit record written in the same transaction. No external locks or queues.
+6. **Uploads are streamed to disk**, not held whole in memory. Request size limit just above 10 MB. The file is written to a temporary location and becomes visible only once its metadata row commits (all-or-nothing, NFR-07); orphaned temporary files are cleaned up. Downloads are streamed.
+7. **The front end uses lazy-loaded routes and enforced bundle size budgets**, keeping the first-load target achievable.
