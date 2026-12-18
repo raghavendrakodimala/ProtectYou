@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 /**
@@ -7,6 +8,7 @@ import { defineConfig, devices } from '@playwright/test';
  * The demo password comes from the environment (`Demo__Password`), never from a file in the repo.
  */
 const baseURL = 'http://localhost:5080';
+const apiProject = join(__dirname, '../backend/ProtectYou.Api');
 
 export default defineConfig({
   testDir: '../../tests/e2e',
@@ -26,7 +28,7 @@ export default defineConfig({
     { name: 'msedge', use: { ...devices['Desktop Edge'], channel: 'msedge', viewport: { width: 1280, height: 720 } } },
   ],
   webServer: {
-    command: 'dotnet run --project ../backend/ProtectYou.Api -c Release --no-build --no-launch-profile',
+    command: `dotnet run --project "${apiProject}" -c Release --no-build --no-launch-profile`,
     env: { ASPNETCORE_ENVIRONMENT: 'Demo' },
     url: `${baseURL}/`,
     reuseExistingServer: false,
