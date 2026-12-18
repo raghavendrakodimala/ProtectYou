@@ -235,17 +235,12 @@ public sealed class BusinessDefaultsValidator(IConfiguration configuration) : IV
     }
 
     /// <summary>
-    /// Stretch 2 (LLD-4 "one per configured currency", at most): when thresholds are configured at all, every entry names a listed
-    /// currency once with a positive amount within the currency's minor units. A listed currency without a threshold never needs approval.
+    /// Stretch 2 (LLD-4 "one per configured currency"): every entry names a listed currency once with a positive amount within the
+    /// currency's minor units, and every listed currency has exactly one entry.
     /// </summary>
     private static void ValidateApprovalThresholds(BusinessDefaultsOptions options, HashSet<string> currencies, List<string> failures)
     {
         var thresholds = options.ApprovalThresholds ?? [];
-        if (thresholds.Count == 0)
-        {
-            return;
-        }
-
         var minorUnits = (options.Currencies ?? []).Where(c => c.Code is not null).GroupBy(c => c.Code!).ToDictionary(g => g.Key, g => g.First().MinorUnits, StringComparer.Ordinal);
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var threshold in thresholds)
@@ -267,6 +262,11 @@ public sealed class BusinessDefaultsValidator(IConfiguration configuration) : IV
             {
                 failures.Add(ConfigurationText.Format(ConfigurationMessageKeys.ApprovalThresholdAmountInvalid, ("currency", currency)));
             }
+        }
+
+        foreach (var currency in currencies.Order(StringComparer.Ordinal).Where(c => !seen.Contains(c)))
+        {
+            failures.Add(ConfigurationText.Format(ConfigurationMessageKeys.ApprovalThresholdMissing, ("currency", currency)));
         }
     }
 

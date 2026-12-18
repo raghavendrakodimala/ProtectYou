@@ -151,6 +151,9 @@ public sealed class BusinessDefaultsValidationTests
             var section = json["BusinessDefaults"]!;
             section["Currencies"]!.AsArray().Add(new JsonObject { ["Code"] = "JPY", ["MinorUnits"] = 0 });
             section["Currencies"]!.AsArray().Add(new JsonObject { ["Code"] = "KWD", ["MinorUnits"] = 3 });
+            // LLD-4: every configured currency has exactly one approval threshold.
+            section["ApprovalThresholds"]!.AsArray().Add(new JsonObject { ["Currency"] = "JPY", ["Amount"] = "1000000" });
+            section["ApprovalThresholds"]!.AsArray().Add(new JsonObject { ["Currency"] = "KWD", ["Amount"] = "1500.000" });
             section["Markets"]!.AsArray().Add(new JsonObject
             {
                 ["Code"] = "KW", ["Currency"] = "KWD", ["ReferenceDateRule"] = "Utc", ["PickUpOverdueHours"] = 72, ["PaymentNeedsActionHours"] = 24,
@@ -207,6 +210,9 @@ public sealed class BusinessDefaultsValidationTests
         ["approval threshold currency unknown"] = (
             j => j["BusinessDefaults"]!["ApprovalThresholds"]!.AsArray().Add(new JsonObject { ["Currency"] = "NZD", ["Amount"] = "100.00" }), null,
             ConfigurationText.Format(ConfigurationMessageKeys.ApprovalThresholdCurrencyUnknown, ("currency", "NZD"))),
+        ["approval threshold missing for a listed currency"] = (
+            j => j["BusinessDefaults"]!["ApprovalThresholds"]!.AsArray().RemoveAt(3), null,
+            ConfigurationText.Format(ConfigurationMessageKeys.ApprovalThresholdMissing, ("currency", "AUD"))),
         ["approval threshold duplicate"] = (
             j => j["BusinessDefaults"]!["ApprovalThresholds"]!.AsArray().Add(new JsonObject { ["Currency"] = "GBP", ["Amount"] = "100.00" }), null,
             ConfigurationText.Format(ConfigurationMessageKeys.ApprovalThresholdDuplicate, ("currency", "GBP"))),
