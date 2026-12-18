@@ -39,7 +39,7 @@ All of US-65 to US-69 is covered by end-to-end, integration or domain tests, wit
 - AC-67.9: a Rejected payment survives close and reopen.
 - AC-69.5: approve, pay and close are unchanged on an advised claim.
 - Boundaries: AC-65.6 (ages 7/8, 30/31, 90/91), AC-65.7 (3 of 4), AC-65.8 (non-zero counts), AC-65.9 (30 vs 31 days), AC-66.8 (reasons of 10 and 1000 characters).
-- AC-67.10 (approvals do not expire) is passive and accepted without a test.
+- AC-67.10 (approvals do not expire): passive; covered later (see "Gap closure").
 
 **Test hygiene:** QA-S-01. `tests/e2e/approvals.spec.ts:117` is titled with AC-67.2 but verifies AC-66.9 / EC-54.
 
@@ -68,4 +68,8 @@ Re-run after the merge:
 - Affected integration groups: 380 passed.
 - Approvals Playwright spec: 4 passed on Chromium.
 
-**Final verdict: PASS.** Only AC-67.10 (approvals do not expire) has no test; it is passive and was accepted.
+Later the same day AC-67.10 (approvals do not expire) was also covered:
+- INT `ApprovalNoExpiryTests`: after 5 days on the test clock the payment is still awaiting approval and in the E42 queue; only the US-52 flag `PaymentNeedsAction` applies; the Manager can still approve.
+- DOM `PaymentApprovalNoExpiryTests`: after 3, 30 and 400 days the payment can still be approved, and after 30 days it can still be rejected.
+
+**Final verdict: PASS.** Every acceptance criterion of US-65 to US-69 now has an automated test.
