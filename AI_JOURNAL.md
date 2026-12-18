@@ -186,3 +186,114 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **AI output (design):** the solution architect wrote HLD-6.15 and ADR-0015; the lead engineer wrote LLD revision 7/7.1; the software architect asked for changes once (10 findings) and approved round 2; the domain expert corrected the letter texts, decline-reason labels, complaints lines and 16 of 48 error titles; security approved; the project manager restructured `tasks.md` into two tracks and waves, and the lead engineer's audit found 19 dependency gaps that the old one-at-a-time rule had hidden. The build estimate rose to about 11–14.5 h (H52 adds about 3–5 h).
 - **AI draft of the why:** Keeping words out of code means wording can be reviewed and changed in one place, and a second language later becomes a translation job instead of a code change. Routing a mid-build change back through design and review is slower in the moment, but it is what stopped the parallel plan from letting tasks start before the things they depend on existed.
 - **Your words:** _(human-written — to fill in)_
+
+## 012 — Runtime concerns (H54), the Phase 3 gate (H55) and a credentials shortcut withdrawn (H56)
+- **Date:** 2026-12-16 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Human direction (H54):** use modern C# and .NET 11 features (records, record structs, runtime-async) where they fit, and have engineers handle concurrency, logging, global exception handling and rate limiting.
+- **AI output:**
+  - The solution architect wrote HLD-6.16 and ADR-0016: built-in rate limiter and request timeouts, one global exception handler, source-generated structured logging, cancellation rules, generally available language features only, and no new package.
+  - The lead engineer placed each type kind (LLD-H54).
+  - The AI flagged that runtime-async is still a preview feature.
+- **Where the human chose:** runtime-async stays off; rate limiting is built, with permissive limits (this reverses an earlier "declare it as a gap" decision, RK-7). The H54 changes and four screen decisions were approved at the H55 gate. The estimate rose to about 13–18 h.
+- **H56, a shortcut withdrawn:** the human first wanted to type the database login into `appsettings.json`. The AI added a placeholder, then moved the credentials into dotnet user-secrets once they were entered. The approved security design keeps passwords out of the repository, and a later `.claude` hook (entry 016) now blocks a password written into these files.
+- **AI draft of the why:** Rate limiting, timeouts and a single error handler are what keep a service usable when something goes wrong, so they belong in the design even for a demo. Preview features were left off because a demo that breaks on an SDK update is worse than one that uses older syntax. The credentials episode shows the value of a written design: the quick route was tempting, but the design already said where secrets go, so the fix was a move, not a debate.
+- **Your words:** _(human-written — to fill in)_
+
+## 013 — Running a parallel AI team, and where the human corrected it
+- **Date:** 2026-12-16 to 2026-12-17 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **What happened:**
+  - Up to 10 engineer agents worked at once, each in its own git worktree, and merged one at a time. Each merge was checked against its task's proof command.
+  - QA agents wrote the Playwright end-to-end specs in parallel.
+- **Human direction:**
+  - To finish sooner, the human moved engineers to a cheaper, faster model and lightened per-task audits. Design-gap reviews by the lead engineer and software architect were kept unchanged.
+  - The human later raised the team to 10 engineers plus 5 QA engineers.
+  - The human approved screen decisions H57 (a History link focuses the exact row; six screen details dropped) and H58 (upload shows a busy button, no progress bar).
+- **Where the human caught the AI:**
+  - The solution architect's repository layout mixed code, documents and specs at the top level. The human called it out, and the layout was cleaned up (and moved again in entry 014).
+  - The project-manager agent stalled mid-task. The human noticed, and the orchestrator restarted it.
+- **AI draft of the why:** Parallel agents cut elapsed time, but only because each one had an isolated worktree, a single task and a proof command. Without those, ten agents editing one tree would have broken each other's work. Keeping the design-gap reviews while lightening everything else traded speed for safety only where it was cheap. The layout complaint is a reminder that an agent can follow its brief and still produce something a person finds hard to navigate.
+- **Your words:** _(human-written — to fill in)_
+
+## 014 — Stretch features, clean code, a new layout and the squash
+- **Date:** 2026-12-17 to 2026-12-18 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **What was built:** S1 manager dashboard, S2 approval of large payments, S3 simulated claimant email, S4 India surveyor advisory, and the 5,000-claim stress dataset.
+- **Mistakes the AI made and caught before merge:**
+  - A record's members were in the wrong order, which would have broken the agreed field order of the payment summary.
+  - Seed tests still expected 29 claims after the stretch seed added two.
+  - An Edge-only keyboard race in the payment dialog was fixed by deriving a value instead of setting it.
+  - The stress test needed a much longer hang timeout, because seeding takes about 3 minutes.
+- **Human direction:**
+  - A clean-code pass, audited by the lead engineer (24 findings) and applied by two engineers without behaviour changes.
+  - Move the code under `src/` and the tests under `tests/` (the human chose a root `tests/` folder and kept Angular's inner `src`).
+  - Squash Phase 3 into one commit, push the phase branches, and merge into `main` without pull requests.
+- **Cost of the squash, owned:** the per-task commit history of Phase 3 is gone; the backup tags were deleted at the human's request. The per-task record (each task, its proof command and result) is kept in `specs/features/claims-workbench/tasks.md`.
+- **AI draft of the why:** The squash kept `main` readable as a story of phases, but it removed the step-by-step evidence the assessment brief asks for. The trade-off was accepted because the task list keeps that evidence in a more readable form, and every change after the squash is a normal commit.
+- **Your words:** _(human-written — to fill in)_
+
+## 015 — CI catches what local runs missed
+- **Date:** 2026-12-18 · **Your time:** _(fill in)_ · *AI-drafted log*
+- **First CI run:** 1 of 1,797 integration tests failed. A migration test stepped the database back, and its outcome depended on which tests had run before it: rows left by the payment-approval tests broke an older constraint. Locally the tests ran in groups, so the order never exposed it. Fixed by resetting the test database first.
+- **The AI tried a shortcut and was stopped:** to keep the history at one commit, the orchestrator tried to amend the commit and force-push. The permission classifier blocked the force-push, so the fix went in as a normal commit. Force pushes are now blocked by a project hook as well (entry 016).
+- **A random failure:** later a sign-in test failed once. It checked that the response did not echo the value "42", and the random trace ID in the response happened to contain "42". The test now ignores the trace ID.
+- **AI draft of the why:** Tests that pass locally can still hide order and timing assumptions; an independent CI run is a second reviewer that does not share the author's habits. The blocked force-push is a small example of why safety rules belong in tooling rather than in the agent's good intentions.
+- **Your words:** _(human-written — to fill in)_
+
+## 016 — Auditing the AI set-up itself, and independent reviews that found a real bug
+- **Date:** 2026-12-18 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Human direction:** compare the Claude Code set-up against a Claude architecture study guide (CCAR-F) and fix the gaps.
+- **Gaps found and fixed:**
+  1. No independent audit or QA had covered the work merged after the S1 dashboard.
+  2. The instructions still said "one task at a time", contradicting the parallel team.
+  3. The audit skill was a list of about 50 vague "ensure…" lines. It was rewritten with explicit report and skip criteria, severity rules and an output format.
+  4. Every agent had every tool. Tools are now scoped per role, with "do not use for" boundaries.
+  5. Hard rules were only written in prompts. A `PreToolUse` hook (`.claude/hooks/guard.mjs`) now blocks force pushes, new NuGet or npm packages, and passwords in config files. It blocked the orchestrator's own test command the moment it went live.
+  6. A duplicate orchestrator agent was marked reference-only.
+- **What the independent reviews found:**
+  - The lead engineer's fresh audit found a **blocker the implementing engineer had missed**: approving or rejecting a payment left the payment number out of the idempotency fingerprint. A reused key on a second payment would have replayed the first decision. It was fixed, with tests that fail without the fix.
+  - QA found six acceptance criteria with no automated test, and one test whose title named the wrong criterion. All were closed; one more (approvals do not expire) was added later. Every S1–S4 criterion now has a test.
+- **AI draft of the why:** The engineer who wrote the approval endpoints also wrote their tests, and both shared the same blind spot. A reviewer with no stake in the code found it in one read. The same logic applies to the set-up: rules the AI "should" follow fail some of the time, while a hook fails never.
+- **Your words:** _(human-written — to fill in)_
+
+## 017 — Measuring performance, including a miss
+- **Date:** 2026-12-18 · **Your time:** _(fill in)_ · *AI-drafted log*
+- **AI output:** QA measured first load with Lighthouse and API cold start:
+  - Largest Contentful Paint was 0.81–0.94 s against budgets of 1.5 s (warm) and 2.5 s (cold).
+  - Cold start was **6.0 s against a 5 s target**: about 3.4 s goes on the first database connection and model building, and 1.1 s on the first request.
+  - QA also found that static files are sent with `no-store`, so a returning browser downloads the bundle again.
+- **Human decision:** record the figures honestly in the README and list both fixes under "What next". They were not built, because both are design changes.
+- **AI draft of the why:** A miss that is measured and explained is worth more to a reader than a target quietly dropped. The cold-start requirement was "report only", so recording it is meeting the requirement, and the README names the likely fix.
+- **Your words:** _(human-written — to fill in)_
+
+## 018 — Preparing the submission against the brief
+- **Date:** 2026-12-18 · **Your time:** _(fill in)_ · *AI-drafted log*
+- **Human direction:** check the brief's guiding questions, deliverables, submission instructions and walkthrough format against the repository.
+- **Findings:**
+  - The guiding questions were answered, but spread across a long design document.
+  - This journal stopped at the start of Phase 3.
+  - The Phase 3 squash weakens "meaningful commit history".
+  - The walkthrough script was a 45-minute demo (decision T11), not the brief's four parts (presentation 15–20 min, Q&A 10, stakeholder scenario 10, your questions 5).
+- **AI output:**
+  - The README gained a "guiding questions" section, the main alternative for each ADR, and a note on the commit history.
+  - The walkthrough was rewritten into the brief's four parts, with a "why not X?" crib sheet.
+  - Journal entries 012–019 were drafted.
+- **Your words:** _(human-written — to fill in)_
+
+## 019 — Reflection: AI's effect on pace and quality
+- **Date:** 2026-12-18 · **Your time:** _(fill in)_ · *Facts AI-drafted; the reflection must be the candidate's own*
+- **Facts for the reflection:**
+  - **Elapsed time:** 2026-12-13 to 2026-12-18.
+  - **Estimated effort:** about 13–18 h, well over the brief's 5 h cap, declared in the README (H31).
+  - **Scope:** 168 tasks checked off in `tasks.md` at the end. The Phase 2 plan had 110 MVP and 12 stretch tasks; H52–H54 and the parallel restructure added the rest.
+  - **Tests at the end:** 1,513 domain tests, about 1,830 integration tests in CI, 969 front-end unit tests and 322 Playwright tests on Chromium and Edge.
+- **Where the AI was wrong and caught:**
+  - **By the AI itself:** the SME's double meaning of "reserve" (002).
+  - **By the expert reviewing the human's answers:** seven conflicting rules (005).
+  - **By an independent audit:** the payment idempotency blocker (016).
+  - **By QA:** untested acceptance criteria (016).
+  - **By CI:** an order-dependent test and a random test failure (015).
+  - **By tooling:** a force push blocked, and the hook stopping the AI's own command (015, 016).
+  - **By the human:**
+    - the 2-second performance target (009);
+    - the repository layout (013);
+    - the stalled agent (013).
+- **Your words — reflection on AI's impact on delivery pace and quality:** _(human-written — to fill in. Questions to answer honestly: what would have taken longer without AI, and what took longer because of it? Where did you trust it too much or too little? What would you set up differently next time?)_

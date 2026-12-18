@@ -4,7 +4,7 @@ A claims workbench for motor and property insurance claims. Adjusters use it to 
 
 All data is synthetic. Payments, letters and emails are simulated: nothing leaves the machine.
 
-**Contents:** [The product](#the-product) · [Technology](#technology) · [Solution structure](#solution-structure) · [Prerequisites](#prerequisites-windows) · [Set-up](#set-up-one-time) · [Running the application](#running-the-application) · [Demo accounts](#demo-accounts) · [Testing](#testing) · [Configuration](#configuration) · [API](#api) · [Architecture and design decisions](#architecture-and-design-decisions) · [Known gaps](#known-gaps) · [Measured performance](#measured-performance-nfr-12)
+**Contents:** [The product](#the-product) · [Technology](#technology) · [Solution structure](#solution-structure) · [Prerequisites](#prerequisites-windows) · [Set-up](#set-up-one-time) · [Running the application](#running-the-application) · [Demo accounts](#demo-accounts) · [Testing](#testing) · [Configuration](#configuration) · [API](#api) · [Answers to the guiding questions](#answers-to-the-guiding-questions) · [Architecture and design decisions](#architecture-and-design-decisions) · [Known gaps](#known-gaps) · [Measured performance](#measured-performance-nfr-12)
 
 ## The product
 
@@ -41,7 +41,7 @@ A claim moves through `Lodged → InAssessment ⇄ AwaitingInformation → Appro
 
 **Text and languages:** all user-facing text lives in resource files, ready for more languages. Only English is provided today.
 
-The 45-minute demo script is [`docs/walkthrough.md`](docs/walkthrough.md). The API guide is [`docs/claims-workbench.md`](docs/claims-workbench.md).
+The walkthrough script (presentation, Q&A crib sheet, stakeholder scenario and questions for the panel) is [`docs/walkthrough.md`](docs/walkthrough.md). The API guide is [`docs/claims-workbench.md`](docs/claims-workbench.md).
 
 ## Technology
 
@@ -364,28 +364,75 @@ Conventions in short:
 - Errors are RFC 9457 `ProblemDetails` with a stable `code` member, for example `STALE_VERSION` (412), `RATE_LIMITED` (429), `REQUEST_TIMEOUT`, `REQUEST_TOO_LARGE` (413).
 - Monetary amounts are decimal strings with an ISO currency code.
 
+## Answers to the guiding questions
+
+Short answers; the links lead to the detail. `design.md` is [`specs/features/claims-workbench/design.md`](specs/features/claims-workbench/design.md), `ui-spec.md` is [`specs/features/claims-workbench/ui-spec.md`](specs/features/claims-workbench/ui-spec.md), and the domain rules are [`specs/00-domain-rules.md`](specs/00-domain-rules.md).
+
+**1. What are the core entities?**
+The claim is the aggregate. It owns the claimant, the reserve movements per cost type, the payments and their state changes, file notes, and the follow-up date. Around it sit the policy and policyholder (reference data, never changed here), repairers and vendors, documents, repairer messages and claimant emails, letters, and the append-only audit events that the history is built from. The loss event (what happened, when, where) is recorded on the claim, not held as a separate entity; a catastrophe event linking many claims is a known gap (S17).
+Detail: [glossary](specs/00-domain-rules.md#2-glossary), [ER model](specs/features/claims-workbench/design.md#er-model).
+
+**2. What does an adjuster need to see?**
+"My open claims": flagged claims first, then by follow-up date, with status, flags, claim age, follow-up date and outstanding, and an outstanding total per currency. Flags (for example pick-up overdue, reply owed, payment needs action, no reserve set) are computed on every read, so they are never stale ([ADR-0006](docs/adr/0006-flags-computed-on-read.md)). The claim page shows status, flags and only the actions this person may take, then Summary, Financials, Payments, Documents, Messages, File notes, Letters and History. The Manager starts on "All open claims" with the exposure summary per currency, and also has Closed claims, the Dashboard and the Approvals queue.
+Detail: [flag rules](specs/00-domain-rules.md#413-caseload-and-needs-attention-flags), [S-03](specs/features/claims-workbench/ui-spec.md#s-03-my-open-claims-adjuster-start-page), [S-05](specs/features/claims-workbench/ui-spec.md#s-05-all-open-claims-manager-start-page-also-adjusters), [S-08](specs/features/claims-workbench/ui-spec.md#s-08-claim-detail).
+
+**3. What is synchronous and what is asynchronous?**
+Everything is synchronous. Each command is one short transaction that writes the change, its audit event, any letter and the idempotency record, and the response carries the updated claim. There is no message broker, outbox or background worker ([HLD-5.7](specs/features/claims-workbench/design.md#hld-57-what-we-are-deliberately-not-doing)). The only work outside a request is start-up housekeeping, run in sequence in the same process: purging expired idempotency records and sweeping orphan document files. The bank transfer is simulated synchronously ([ADR-0008](docs/adr/0008-simulated-payments-and-letters.md)). In production, a real bank would be asynchronous, with a `Sent` payment state (What next), and real letter and email delivery would go through an outbox and an asynchronous sender. The audit record stays in the transaction either way ([ADR-0004](docs/adr/0004-same-transaction-append-only-audit.md) rejects an asynchronous audit).
+
+**4. One service or more? What is the contract, and who defines it?**
+One deployable: a modular monolith in four layers, with one module per business area ([ADR-0001](docs/adr/0001-modular-monolith-light-ddd.md)), serving the SPA and the API from one origin ([ADR-0013](docs/adr/0013-single-origin-local-hosting.md)). The contract is designed first: every route and DTO is defined in the low-level design ([endpoint catalogue](specs/features/claims-workbench/design.md#endpoint-catalogue)) before code. The server owns it. The OpenAPI document is generated from the running API, and `check-api-models.mjs` fails CI when the TypeScript interfaces and the OpenAPI schemas differ in property names. It compares names only, not types or nullability.
+Detail: [HLD-6.13](specs/features/claims-workbench/design.md#hld-613-api-contract-principles-b5-b17-b23).
+
+**5. How is outstanding liability exposure represented?**
+Per claim and per cost type (Indemnity, Expense):
+- reserve;
+- paid (Confirmed payments only, net of excess);
+- waiting (payments Requested or Authorised: committed but not paid);
+- outstanding = reserve − paid;
+- available to pay = outstanding − waiting;
+- incurred = paid + outstanding;
+- the reserve floor = paid + waiting.
+
+The excess and the remaining excess are shown alongside. Exposure is outstanding summed over open claims per currency, then market, line and cost type; currencies are never added together and there is no grand total ([ADR-0011](docs/adr/0011-money-value-object-and-wire-format.md)). All of these figures are derived, never stored.
+Detail: [reserves](specs/00-domain-rules.md#45-reserves), [money and currencies](specs/00-domain-rules.md#49-money-currencies-and-markets), [S-05b exposure summary](specs/features/claims-workbench/ui-spec.md#s-05b-exposure-summary).
+
+**6. What happens on failure: partial writes, stale data, slow responses?**
+- **Partial writes:** the change, its audit event and any letter commit together or not at all ([ADR-0004](docs/adr/0004-same-transaction-append-only-audit.md)). A letter that fails to compose does not block the action; a `NotificationFailed` event is recorded instead. A document file is written before its row commits and stays invisible until then; the start-up sweep removes orphans ([ADR-0005](docs/adr/0005-local-disk-document-storage.md)).
+- **Retries:** every write carries an idempotency key, checked before the version, so a repeated request returns the original result and is never applied twice ([ADR-0003](docs/adr/0003-optimistic-concurrency-and-idempotency-ordering.md)).
+- **Stale data:** versioned commands send `If-Match`. A stale one gets 412 `STALE_VERSION` with who changed the claim and when. The SPA then offers "Reload claim" and keeps the dialog's input. Lists show an "as of" time; there is no polling.
+- **Errors:** every error is RFC 9457 `ProblemDetails` with a stable code ([ADR-0009](docs/adr/0009-problem-details-error-model.md)).
+- **Slow responses:** server time limits are 30 s, 120 s for uploads and 300 s for downloads, then 504 `REQUEST_TIMEOUT`. Rate limits answer 429 at once, with no queue ([ADR-0016](docs/adr/0016-cross-cutting-runtime-concerns.md)). In the SPA a command button shows a spinner and ignores further clicks, and loading lists show skeleton rows. The SPA never retries by itself. A lost or timed-out command shows "Outcome not known yet" with "Check status", which resends the same request with the same key ([SQ-11](specs/features/claims-workbench/design.md#sq-11-failed-request-outcome-unknown-in-the-browser-fr-62-ui-spec-p8)). A failed read shows "Check again".
+- **Measured speed:** see [Measured performance](#measured-performance-nfr-12).
+
+**7. What would you do next?**
+See [What next](#what-next) and [Known gaps](#known-gaps).
+
 ## Architecture and design decisions
 
-A modular monolith with light domain-driven layering and an Angular SPA, served from one origin on loopback. The full design (HLD, LLD and UML) is in [`specs/features/claims-workbench/design.md`](specs/features/claims-workbench/design.md), and the requirements are in the same folder.
+A modular monolith with light domain-driven layering and an Angular SPA, served from one origin on loopback. The full design (HLD, LLD and UML) is in [`specs/features/claims-workbench/design.md`](specs/features/claims-workbench/design.md), and the requirements are in the same folder. Each ADR lists the options it rejected; the main one is below.
 
-| ADR | Decision |
-|---|---|
-| [0001](docs/adr/0001-modular-monolith-light-ddd.md) | Modular monolith with light DDD |
-| [0002](docs/adr/0002-demo-authentication-bearer-tokens.md) | Demo authentication with bearer tokens |
-| [0003](docs/adr/0003-optimistic-concurrency-and-idempotency-ordering.md) | Optimistic concurrency and idempotency ordering |
-| [0004](docs/adr/0004-same-transaction-append-only-audit.md) | Same-transaction append-only audit |
-| [0005](docs/adr/0005-local-disk-document-storage.md) | Local disk document storage |
-| [0006](docs/adr/0006-flags-computed-on-read.md) | Needs-attention flags computed on read |
-| [0007](docs/adr/0007-postgresql-database.md) | PostgreSQL |
-| [0008](docs/adr/0008-simulated-payments-and-letters.md) | Simulated payments and letters |
-| [0009](docs/adr/0009-problem-details-error-model.md) | ProblemDetails error model |
-| [0010](docs/adr/0010-utc-time-and-clock-abstraction.md) | UTC time and a clock abstraction |
-| [0011](docs/adr/0011-money-value-object-and-wire-format.md) | Money value object, decimal strings on the wire |
-| [0012](docs/adr/0012-business-defaults-configuration-seam.md) | One configuration seam for business defaults |
-| [0013](docs/adr/0013-single-origin-local-hosting.md) | Single-origin local hosting |
-| [0014](docs/adr/0014-ci-on-github-actions.md) | CI on GitHub Actions |
-| [0015](docs/adr/0015-user-displayed-text-in-resource-files.md) | User-displayed text in resource files |
-| [0016](docs/adr/0016-cross-cutting-runtime-concerns.md) | Cross-cutting runtime concerns |
+| ADR | Decision | Main alternative and why not |
+|---|---|---|
+| [0001](docs/adr/0001-modular-monolith-light-ddd.md) | Modular monolith with light DDD | Microservices per bounded context: network calls and distributed transactions for a one-user local demo |
+| [0002](docs/adr/0002-demo-authentication-bearer-tokens.md) | Demo authentication with bearer tokens | Cookie authentication: one identity per browser profile breaks the two-window demo, and needs anti-forgery handling |
+| [0003](docs/adr/0003-optimistic-concurrency-and-idempotency-ordering.md) | Optimistic concurrency and idempotency ordering | Pessimistic locks: cannot be held across the user's think time over HTTP, and short locks do not detect a stale view |
+| [0004](docs/adr/0004-same-transaction-append-only-audit.md) | Same-transaction append-only audit | Asynchronous audit through an outbox: a change could exist for a while without its record |
+| [0005](docs/adr/0005-local-disk-document-storage.md) | Local disk document storage | Files in the database (`bytea`): buffers 10 MB values through EF Core and bloats the database |
+| [0006](docs/adr/0006-flags-computed-on-read.md) | Needs-attention flags computed on read | Flags stored and updated per command: they go stale as time passes and need a scheduler |
+| [0007](docs/adr/0007-postgresql-database.md) | PostgreSQL | SQLite: weak concurrency and no exact `numeric` type |
+| [0008](docs/adr/0008-simulated-payments-and-letters.md) | Simulated payments and letters | Real or sandbox providers: need credentials and network, and add asynchronous failure modes |
+| [0009](docs/adr/0009-problem-details-error-model.md) | ProblemDetails error model | One status (400 or 422) for every refusal: loses the auth, not-found and stale semantics |
+| [0010](docs/adr/0010-utc-time-and-clock-abstraction.md) | UTC time and a clock abstraction | Per-market time zones now: zone and daylight-saving rules for no requested benefit |
+| [0011](docs/adr/0011-money-value-object-and-wire-format.md) | Money value object, decimal strings on the wire | JSON numbers: parsed as doubles in JavaScript; integer minor units: every boundary must know the scale |
+| [0012](docs/adr/0012-business-defaults-configuration-seam.md) | One configuration seam for business defaults | Database tables: editable at run time, but need admin screens and their own audit |
+| [0013](docs/adr/0013-single-origin-local-hosting.md) | Single-origin local hosting | Two origins with CORS: extra configuration and preflight requests, easy to misconfigure |
+| [0014](docs/adr/0014-ci-on-github-actions.md) | CI on GitHub Actions | End-to-end tests in CI: needs the demo host, browsers and a seeded database on every push |
+| [0015](docs/adr/0015-user-displayed-text-in-resource-files.md) | User-displayed text in resource files | Angular built-in i18n: one build per language, no run-time switch, English text stays in templates |
+| [0016](docs/adr/0016-cross-cutting-runtime-concerns.md) | Cross-cutting runtime concerns | Rate limiting left as a declared gap (overruled by the product owner); Polly, Serilog and OpenTelemetry are packages outside the agreed set |
+
+**Why Angular.** Angular was fixed by the repository rules (constraint K1 in [HLD-1.2](specs/features/claims-workbench/design.md#hld-12-constraints-fixed-not-chosen)), not chosen against React or another framework, so no framework comparison was made. It suits the adjuster's work, which is dense paged tables, many confirmation dialogs and forms. Angular Material and the CDK provide accessible tables, dialogs and focus management for WCAG 2.1 AA. Signals hold the state without a store library: NgRx was rejected as boilerplate for a few screens ([HLD-8.1](specs/features/claims-workbench/design.md#hld-81-choices-within-the-fixed-stack)).
+
+**Why PostgreSQL.** The brief left the database free but asked for a reason. The workbench needs real transactions with concurrency tokens, exact `numeric` money, `date` and `timestamptz`, triggers that block changes to append-only tables, and partial indexes for the flag queries. PostgreSQL has all of these, was already installed, and lets the integration tests run on the same engine as the demo. SQLite was rejected for weak concurrency and no exact decimals. SQL Server LocalDB was not installed, and the product owner chose PostgreSQL (H15) ([ADR-0007](docs/adr/0007-postgresql-database.md)).
 
 ## Known gaps
 
@@ -480,6 +527,19 @@ The brief targeted 2-3 hours with a 5-hour hard cap. The build deliberately exce
 | Cumulative build estimate | about 13-18 h of effort |
 
 The H53 parallel engineer team shortens elapsed time, not effort. Elapsed calendar time, from git: the project started on 2026-12-13, the design was approved on 2026-12-15, and implementation (Phase 3) ran from 2026-12-16 to 2026-12-18. Effort is not measured; see `AI_JOURNAL.md` for the decisions made along the way.
+
+### Commit history
+
+The history follows the phases:
+
+| Date | Phase |
+|---|---|
+| 2026-12-13 to 2026-12-14 | SDD agent tooling and repository set-up |
+| 2026-12-15 | Domain rules (phase 0), requirements (phase 1), design, UI specification and tasks (phase 2), each approved |
+| 2026-12-18 | Implementation (phase 3), one commit |
+| 2026-12-18 | Review and fixes after implementation |
+
+Implementation ran from 2026-12-16 to 2026-12-18 and covered 168 tasks. Parallel agent engineers built them in separate worktrees, merged one at a time. At the product owner's request, the phase was squashed into one commit (`feat(phase-3): Claims Workbench implementation`) to keep `main` readable. The cost is that the per-task commits are gone from git. The per-task record is kept in [`tasks.md`](specs/features/claims-workbench/tasks.md): each task, its proof command and result, and the check-off and audit notes. The commits after the squash show the review-and-fix cycle: final-audit findings fixed, QA coverage gaps closed, and CI flakes fixed.
 
 ## What next
 
