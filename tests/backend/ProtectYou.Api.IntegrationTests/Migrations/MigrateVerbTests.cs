@@ -73,11 +73,15 @@ public sealed class MigrateVerbTests(TestDatabase database)
     [Fact]
     public async Task Migrate_with_a_failing_step_3_check_applies_no_migration()
     {
-        // Step protectyou_test back to 0002 (Down of 0002a only, allowed on protectyou_test under the lock).
+        // Bring protectyou_test to 0002 from an empty database (allowed on protectyou_test under the lock): reset first,
+        // so rows left by earlier tests (for example S2 payment states) cannot break a Down step's restored check
+        // constraint, whatever the test order.
         await using var context = database.CreateContext();
         await using (var connection = await database.OpenConnectionAsync())
         {
             await TestDatabase.EnsureServerDatabaseAsync(connection);
+            await using var reset = new NpgsqlCommand(TestDatabase.ResetSql, connection);
+            await reset.ExecuteNonQueryAsync(Cancellation);
         }
 
         try
