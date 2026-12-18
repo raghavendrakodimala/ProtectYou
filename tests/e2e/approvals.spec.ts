@@ -114,7 +114,7 @@ test.describe('payment approval (US-66, US-67)', () => {
     expect(after.allowedActions).toEqual([]);
   });
 
-  test('AC-67.2 an adjuster is refused the queue and both decisions', async ({ page }) => {
+  test('AC-66.9 an adjuster is refused the queue and both decisions', async ({ page }) => {
     const { summary, paymentNumber } = await requestIndemnityPayment(adjuster, CLAIM, repairer, '6500.00');
 
     const queue = await adjuster.get<unknown>('/api/approvals').catch(() => null);
