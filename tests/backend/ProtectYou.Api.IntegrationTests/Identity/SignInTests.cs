@@ -145,7 +145,9 @@ public sealed class SignInTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("VALIDATION_FAILED", (string?)body["code"]);
         Assert.True(body["errors"]!.AsObject().ContainsKey("body"));
-        Assert.DoesNotContain("42", raw, StringComparison.Ordinal);
+        // The random hex traceId can contain "42" by chance, so check for the echo without it.
+        body.Remove("traceId");
+        Assert.DoesNotContain("42", body.ToJsonString(), StringComparison.Ordinal);
     }
 
     [Fact]
