@@ -1,28 +1,115 @@
 # ProtectYou Claims Workbench
 
-A local demo of a motor and property claims workbench for insurance adjusters and a read-only Claims Manager. It is a pure .NET 11 web API plus an Angular single-page app, built with Spec-Driven Development (SDD) for the hiring panel. All data is synthetic. Payments and letters are simulated.
+A claims workbench for motor and property insurance claims. Adjusters use it to take a claim from first notice to closure; a Claims Manager uses it to oversee the open book and approve large payments. It runs locally as one .NET 11 web API that also serves an Angular single-page app, on PostgreSQL. It was built with Spec-Driven Development (SDD) for the hiring panel.
 
-> This README describes the merged MVP plus the four stretch features: Manager dashboard (S1), payment approval (S2), claimant email (S3) and the India surveyor advisory (S4). Claimant email (S3) is on its own branch until merged; its rows are marked below.
+All data is synthetic. Payments, letters and emails are simulated: nothing leaves the machine.
 
-## What is built today
+**Contents:** [The product](#the-product) · [Technology](#technology) · [Solution structure](#solution-structure) · [Prerequisites](#prerequisites-windows) · [Set-up](#set-up-one-time) · [Running the application](#running-the-application) · [Demo accounts](#demo-accounts) · [Testing](#testing) · [Configuration](#configuration) · [API](#api) · [Architecture and design decisions](#architecture-and-design-decisions) · [Known gaps](#known-gaps) · [Measured performance](#measured-performance-nfr-12)
 
-| Area | State |
+## The product
+
+### Who uses it
+
+| Role | What they do in the workbench |
 |---|---|
-| Solution, layering, build settings, CI | Built |
-| PostgreSQL schema, migrations, `migrate` verb | Built |
-| Domain rules, letters, audit summaries | Built |
-| API host: environment allow-list, loopback-only binding, error model, security headers, request log, configuration seam, resources | Built |
-| Users, password verifier, seed-if-empty, `reseed` verb | Built |
-| Sign-in, role policies, 40 endpoints (reference, caseload, claim reads, commands, notes, documents, messages) | Built |
-| Rate limiting and request timeouts (H54) | Built |
-| Seed claims (parts 1 and 2) | Built |
-| Angular app: sign-in, caseload lists, claim page, dialogs, documents, messages | Built |
-| Demo-mode build served by the API, Playwright E2E, timing checks | Built |
-| S1 Manager dashboard (E41, Dashboard tab, ageing buckets, per-currency totals) | Built |
-| S2 Payment approval (E42-E44, thresholds, Manager approval queue, seed claims UK-MOT-000193 and UK-MOT-000194) | Built |
-| S3 Claimant email (E45, simulated, "Claimant emails" thread, migration `0005_S3_ClaimantEmail`) | Built |
-| S4 India motor surveyor advisory chip | Built |
-| T8.10 stress dataset D2 (`reseed --dataset d2`), report-only performance tests | Built |
+| **Adjuster** | Owns claims day to day: picks up new claims, assesses cover, sets reserves, pays, writes to repairers and claimants, and closes or reopens claims. |
+| **Claims Manager** | Oversees the work: sees every open and closed claim, the exposure per currency, a dashboard of workload, ageing and service levels, and approves or rejects large payments. A Manager never changes a claim's handling directly. |
+
+### What a claim goes through
+
+A claim moves through `Lodged → InAssessment ⇄ AwaitingInformation → Approved → Closed`, and a closed claim can be reopened. Along the way the workbench supports:
+
+- **Caseload:** "My open claims" with flagged claims first, the unassigned list, search, and "All open claims" and "Closed claims" for the Manager. Needs-attention flags (for example a claim not picked up within 48 hours, or a payment waiting too long) are worked out on every read.
+- **Triage and ownership:** pick up an unassigned claim, ask for information, take over a colleague's claim, and set a follow-up date.
+- **Coverage decision:** approve or decline. Approving against an active coverage alert needs an override reason. Each decision produces the matching letter.
+- **Reserves:** per cost type (Indemnity, Expense). A reserve below what is already paid is refused.
+- **Payments:** request a payment to the claimant, a repairer or a vendor. The dialog shows gross, excess and net before you confirm. You can then send it, simulate a bank rejection, retry or cancel it.
+- **Payment approval:** a payment over a per-currency threshold, or one that takes the claim's total over it, waits for the Claims Manager to approve or reject it with a reason.
+- **Communication and records:** repairer message threads, simulated claimant emails, file notes, document upload and download, generated letters, and a full history built from an append-only audit trail.
+- **Closing:** close with an outcome once nothing is outstanding; any unused reserve is released.
+- **Manager dashboard:** workload, ageing buckets, service levels, quality and per-currency money totals, filtered by market, line, adjuster and period.
+- **India motor surveyor advisory:** an informational chip on an open India motor claim whose Indemnity reserve plus excess is above INR 50,000.
+
+**Built-in safeguards:**
+- Two people changing the same claim cannot overwrite each other: the second change is refused and the updated claim is shown.
+- A retried request is never applied twice.
+- Every change is audited in the same transaction.
+
+**Markets and money:**
+- Six markets: UK, IE, FR, AU, US and IN.
+- Five currencies, with exact decimal money and no conversion between currencies.
+
+**Text and languages:** all user-facing text lives in resource files, ready for more languages. Only English is provided today.
+
+The 45-minute demo script is [`docs/walkthrough.md`](docs/walkthrough.md). The API guide is [`docs/claims-workbench.md`](docs/claims-workbench.md).
+
+## Technology
+
+| Layer | Choice |
+|---|---|
+| Back end | .NET 11 (SDK pinned in `global.json`), ASP.NET Core minimal APIs, EF Core 11 with Npgsql |
+| Database | PostgreSQL 18 |
+| Front end | Angular 22 with Angular Material, standalone components, signals, OnPush |
+| Tests | xUnit v3 (domain and API integration), Vitest (front-end unit), Playwright with axe-core (end to end and accessibility) |
+| CI | GitHub Actions (`.github/workflows/ci.yml`): build, tests, front-end checks, vulnerability audits |
+
+## Solution structure
+
+```
+ProtectYou/
+├─ src/
+│  ├─ backend/                         .NET solution: ProtectYou.slnx
+│  │  ├─ ProtectYou.Domain/            the business model and rules
+│  │  ├─ ProtectYou.Application/       use cases and the command pipeline
+│  │  ├─ ProtectYou.Infrastructure/    database, files, seeding, configuration
+│  │  └─ ProtectYou.Api/               HTTP endpoints; serves the built SPA
+│  └─ frontend/                        Angular app (package.json, angular.json, playwright.config.ts)
+│     ├─ src/app/                      application code (core/, shared/, features/)
+│     └─ scripts/                      source checks used by CI
+├─ tests/
+│  ├─ backend/
+│  │  ├─ ProtectYou.Domain.Tests/          fast tests, no database
+│  │  └─ ProtectYou.Api.IntegrationTests/  API tests against the protectyou_test database
+│  └─ e2e/                             Playwright end-to-end specs
+├─ docs/                               API guide, walkthrough script, adr/ (decision records)
+├─ specs/                              SDD requirements, design and tasks
+├─ scripts/                            repository-wide checks (AI-SDK deny list)
+├─ Directory.Build.props               build settings for every .NET project
+├─ Directory.Packages.props            central NuGet version pins
+├─ global.json                         .NET SDK pin
+└─ .config/dotnet-tools.json           pins dotnet-ef (migrations)
+```
+
+### Back end: four layers
+
+The back end is a modular monolith with light domain-driven layering ([ADR-0001](docs/adr/0001-modular-monolith-light-ddd.md)). Dependencies point inwards only: `Api → Application → Domain`, and `Infrastructure → Application → Domain`. Only `Api/Program.cs` references Infrastructure, to wire everything together, and architecture tests enforce this.
+
+| Project | Responsibility | Folders (one per business area) |
+|---|---|---|
+| **Domain** | The claim aggregate, its state machine and every business rule: payments, reserves, flags, letters, audit facts, money. No framework or database code. | `Claims`, `Policy`, `RepairerNetwork`, `Documents`, `Communications`, `Identity`, `Audit`, `SharedKernel` |
+| **Application** | One use case per command or query. Ports (interfaces) for storage and clocks. The command pipeline: authorisation, idempotency, optimistic concurrency, one transaction per command. | `Claims`, `Caseload`, `Approvals`, `Communications`, `Documents`, `Identity`, `Reference`, `Common` |
+| **Infrastructure** | The ports implemented: EF Core persistence and migrations (`Persistence/Migrations`), read queries, local-disk document store, demo seeding, configuration validation, resource text. | `Persistence`, `Caseload`, `Documents`, `Seeding`, `Configuration`, `Identity`, `Payments`, `Logging`, `Text`, `Resources` |
+| **Api** | Minimal-API endpoints, request and response contracts (DTOs), sign-in and role policies, RFC 9457 `ProblemDetails`, rate limits, timeouts, security headers. In `Demo` mode it also serves the built SPA. | `Claims`, `Caseload`, `Dashboard`, `Approvals`, `Communications`, `Documents`, `Identity`, `Reference`, `Common` |
+
+How a change flows:
+1. An endpoint binds the request.
+2. The Application pipeline checks role, idempotency key and claim version.
+3. It loads the claim aggregate and calls a Domain method, which enforces the rules and records audit facts.
+4. Infrastructure saves the changes and the audit trail in one transaction.
+5. The endpoint returns the updated claim summary.
+
+### Front end
+
+The Angular app lives in `src/frontend/src/app`:
+- **`core/`:** cross-cutting services: the API client and models, the session, route guards, the command helper (idempotency keys, `If-Match`), formatting and the message catalogue (`core/i18n/messages/en.json`).
+- **`shared/`:** reusable UI pieces such as money fields, chips, tables, the error summary and the stale-change panel.
+- **`features/`:** one folder per screen area: `auth`, `caseload`, `claim` (the claim page and its dialogs), `dashboard`, `approvals`, `system`.
+
+The production build is written into `src/backend/ProtectYou.Api/wwwroot`, so the API serves the app and the API from one origin ([ADR-0013](docs/adr/0013-single-origin-local-hosting.md)).
+
+### Tests
+
+Each test folder mirrors the feature folder of the code it tests, for example `Commands/`, `Documents/`, `Caseload/`, `Approvals/`. `ProtectYou.Api.IntegrationTests/Unit/` holds the tests that need no database (architecture rules, text and resource checks, EF query translation).
 
 ## Prerequisites (Windows)
 
@@ -35,7 +122,7 @@ A local demo of a motor and property claims workbench for insurance adjusters an
 
 ### 1. Database login and databases
 
-An administrator creates a dedicated non-superuser login that owns both databases. The demo never uses `postgres` (SEC-16). Run as `postgres`, replacing the placeholder with a password you choose:
+An administrator creates a dedicated non-superuser login that owns both databases. The application never uses `postgres` (SEC-16). Run this as `postgres`, replacing the placeholder with a password you choose:
 
 ```powershell
 psql -h localhost -U postgres -d postgres -c "CREATE ROLE protectyou LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '<your-local-password>'"
@@ -43,7 +130,7 @@ psql -h localhost -U postgres -d postgres -c "CREATE DATABASE protectyou OWNER p
 psql -h localhost -U postgres -d postgres -c "CREATE DATABASE protectyou_test OWNER protectyou"
 ```
 
-Never reuse the throwaway passwords in `.github/workflows/ci.yml` for this login (SEC-18).
+`protectyou` holds the demo data; `protectyou_test` is used only by the integration tests. Never reuse the throwaway passwords in `.github/workflows/ci.yml` for this login (SEC-18).
 
 ### 2. `pg_hba.conf`
 
@@ -66,7 +153,7 @@ So that `psql -w` can run without a prompt, add one line to `%APPDATA%\postgresq
 localhost:5432:*:protectyou:<your-local-password>
 ```
 
-### 4. User-secrets
+### 4. Secrets (user-secrets)
 
 Secrets are never committed. Store the connection string and the shared demo password with `dotnet user-secrets`. The connection string host must be loopback, the user `protectyou`, and it must not contain `Include Error Detail`:
 
@@ -75,116 +162,160 @@ dotnet user-secrets set "ConnectionStrings:Workbench" "Host=localhost;Port=5432;
 dotnet user-secrets set "Demo:Password" "<demo-password>" --project src/backend/ProtectYou.Api
 ```
 
-Environment variables `ConnectionStrings__Workbench` and `Demo__Password` override user-secrets. The API refuses to start if either value is missing or invalid.
+The environment variables `ConnectionStrings__Workbench` and `Demo__Password` override user-secrets. The API refuses to start if either value is missing or invalid.
 
-### 5. Front end
+### 5. Packages and database schema
 
 ```powershell
+dotnet restore src/backend/ProtectYou.slnx
 npm ci --prefix src/frontend
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+dotnet run --project src/backend/ProtectYou.Api --no-launch-profile -- migrate
 ```
 
-## Running
+`migrate` applies all migrations to `protectyou` and exits.
+
+## Running the application
 
 There is no `launchSettings.json`. Every `dotnet run` uses `--no-launch-profile` and sets the environment explicitly. The API starts only as `Development` or `Demo`, listens on `http://localhost:5080` only, and refuses any non-loopback binding.
 
-### Host verbs
+### Quick start: the demo build (one process)
 
-`migrate` applies the migrations and exits. `reseed` empties the database and seeds the demo data again, then exits (add `--dataset d2` for the 5,000-claim stress dataset, see "Stress dataset D2"); it runs only in an allowed environment against a loopback database. On a normal start an empty database (no staff user) is seeded automatically (seed-if-empty).
+This is how the application is shown. Build order matters: the SPA first (it writes into the API's web root), then the Release API, then reset the demo data, then run.
+
+```powershell
+npm run build --prefix src/frontend
+dotnet build src/backend/ProtectYou.slnx -c Release
+$env:ASPNETCORE_ENVIRONMENT = 'Demo'
+dotnet run --project src/backend/ProtectYou.Api -c Release --no-build --no-launch-profile -- reseed
+dotnet run --project src/backend/ProtectYou.Api -c Release --no-build --no-launch-profile
+```
+
+Open `http://localhost:5080/` and sign in with a [demo account](#demo-accounts).
+- The API serves the SPA from `src/backend/ProtectYou.Api/wwwroot` and falls back to `index.html` for client routes.
+- Anything under `/api` that is not an endpoint returns a `ROUTE_NOT_FOUND` `ProblemDetails`, never the SPA.
+
+### Development (two processes, live reload)
 
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
-dotnet run --project src/backend/ProtectYou.Api --no-launch-profile -- migrate
-dotnet run --project src/backend/ProtectYou.Api --no-launch-profile -- reseed
+dotnet run --project src/backend/ProtectYou.Api --no-launch-profile
+# in a second terminal
+npm start --prefix src/frontend
 ```
 
-Adding a migration (developers only; `dotnet-ef` is pinned in the root `.config/dotnet-tools.json`):
+`npm start` serves the SPA with `ng serve` on its own port and proxies `/api` to `http://localhost:5080` (`src/frontend/proxy.conf.json`).
+
+### Host verbs: `migrate` and `reseed`
+
+| Command (after `--`) | What it does |
+|---|---|
+| `migrate` | Applies pending migrations, then exits. |
+| `reseed` | Empties the database and seeds the demo users, reference data and 31 demo claims again, then exits. Run it before every walkthrough: the seed dates are relative to today, so flags and ages come out as documented. |
+| `reseed --dataset d2` | Seeds the demo data plus about 5,000 stress claims (about 50 events each). For performance tests only, not for the walkthrough. Any other `--dataset` value is refused before anything is touched. |
+
+Both verbs run only in an allowed environment against a loopback database. On a normal start, an empty database (no staff user) is seeded automatically.
+
+### Adding a migration (developers)
 
 ```powershell
 dotnet tool restore
 dotnet ef migrations add <Name> --project src/backend/ProtectYou.Infrastructure --startup-project src/backend/ProtectYou.Api --output-dir Persistence/Migrations
 ```
 
-Run `reseed` before every walkthrough so the demo claims start in their documented state and their dates are relative to today.
+The current migrations are `0001_InitialSchema`, `0002_AppendOnlyTriggers`, `0002a_PolicySumInsuredCurrency`, `0004_S2_PaymentApproval` and `0005_S3_ClaimantEmail`.
 
-### Stress dataset D2
+## Demo accounts
+
+Three seeded accounts share one demo password: the `Demo:Password` value you set. This is not real security.
+
+| Username | Role | May do |
+|---|---|---|
+| `adjuster.a` | Adjuster | Pick up, ask for information, approve or decline, set reserves, request, send, retry and cancel payments, close, reopen, take over; add notes, messages, claimant emails and documents |
+| `adjuster.b` | Adjuster | The same, as a second person for the two-window scenarios |
+| `manager` | Claims Manager | All open and closed claims, search, claim detail and history, the Dashboard, and the Approvals queue (approve or reject waiting payments). No other claim changes |
+
+Useful seeded claims (after `reseed`):
+- **UK-MOT-000150:** an unassigned claim past its 48-hour pick-up deadline.
+- **UK-MOT-000123:** an approved claim ready for reserves and payments.
+- **UK-MOT-000193** and **UK-MOT-000194:** payments waiting for approval.
+- **IN-MOT-000201:** shows the surveyor advisory.
+
+The walkthrough lists more.
+
+## Testing
+
+| Suite | What it covers | Needs | Command |
+|---|---|---|---|
+| Domain tests | Business rules, state machines, money, letters (about 1,500 tests) | nothing | `dotnet test tests/backend/ProtectYou.Domain.Tests` |
+| API integration tests | Every endpoint: happy paths, validation, authorisation, concurrency, idempotency, rate limits, migrations, seeding (about 1,800 tests) | `protectyou_test` database | see below |
+| DB-free unit subset | Architecture rules, resource text, EF query translation | nothing | `dotnet test tests/backend/ProtectYou.Api.IntegrationTests --filter "FullyQualifiedName~.Unit.&FullyQualifiedName!~EfUnitOfWork"` |
+| Front-end unit tests | Components, stores, dialogs (about 970 tests, Vitest) | nothing | `npm test --prefix src/frontend -- --watch=false` |
+| End to end | Real browser flows in Chromium and Edge, accessibility (axe), timing budgets (322 tests) | Demo build, `protectyou` database, port 5080 free | see below |
+| Source checks | No hard-coded UI text, message keys exist, no raw HTML, API models match the OpenAPI contract, no AI SDKs | nothing | see below |
+
+### Integration tests
+
+The integration tests reset and migrate `protectyou_test` themselves, and take a database lock so that only one run uses it at a time. The whole project can run in one go:
 
 ```powershell
-dotnet run --project src/backend/ProtectYou.Api --no-launch-profile -- reseed --dataset d2
+dotnet test tests/backend/ProtectYou.Api.IntegrationTests --filter "Category!=Performance"
 ```
 
-Adds about 5,000 claims (about 50 events each) after the demo seed; any other `--dataset` value is refused before anything is touched. Do not use it for the walkthrough. The D2 performance tests (`Performance.StressPerformanceTests`, traits `Category=Performance` and `Dataset=D2`) are report-only: they assert no timing and write p95 and p99 to the test output.
+On a busy machine, running it in groups gives faster feedback and isolates failures. Use `--filter` on the test namespaces, for example:
 
 ```powershell
-dotnet test tests/backend/ProtectYou.Api.IntegrationTests --filter "Dataset=D2"
+$t = 'tests/backend/ProtectYou.Api.IntegrationTests'
+dotnet test $t --filter "FullyQualifiedName~ProtectYou.Api.IntegrationTests.Commands."
+dotnet test $t --filter "FullyQualifiedName~ProtectYou.Api.IntegrationTests.Documents."
+dotnet test $t --filter "FullyQualifiedName~ProtectYou.Api.IntegrationTests.Claims.|FullyQualifiedName~ProtectYou.Api.IntegrationTests.Caseload."
+dotnet test $t --filter "FullyQualifiedName~ProtectYou.Api.IntegrationTests.Auth.|FullyQualifiedName~ProtectYou.Api.IntegrationTests.Limits.|FullyQualifiedName~ProtectYou.Api.IntegrationTests.Contract."
+dotnet test $t --filter "FullyQualifiedName~ProtectYou.Api.IntegrationTests.Approvals.|FullyQualifiedName~ProtectYou.Api.IntegrationTests.Dashboard."
+dotnet test $t --filter "FullyQualifiedName~ProtectYou.Api.IntegrationTests.Migrations.|FullyQualifiedName~ProtectYou.Api.IntegrationTests.Seeding."
 ```
 
-### Development (two processes)
+**Performance tests** (`Category=Performance`) are report-only. They write p95 and p99 timings to the test output and are left out of CI. The D2 stress tests seed about 5,000 claims, which takes about 3 minutes, so give them a long hang timeout:
 
 ```powershell
-$env:ASPNETCORE_ENVIRONMENT = 'Development'
-dotnet run --project src/backend/ProtectYou.Api --no-launch-profile
-# second terminal
-npm start --prefix src/frontend
+dotnet test tests/backend/ProtectYou.Api.IntegrationTests --filter "Dataset=D2" --blame-hang-timeout 600s
 ```
 
-`npm start` serves the SPA with `ng serve` and proxies `/api` to `http://localhost:5080` (`src/frontend/proxy.conf.json`).
+### End-to-end tests (Playwright)
 
-### Demo (one process, production build)
-
-Build order matters: the SPA first (it writes into the API web root), then the Release API build, then `reseed`, then run.
+The E2E tests run against the `Demo` host, locally only (not in CI). Their global set-up runs `reseed` on `protectyou`, and their web server starts the API, so nothing else may listen on port 5080. Build in this order first: the SPA, then the Release API.
 
 ```powershell
 npm run build --prefix src/frontend
-dotnet build src/backend/ProtectYou.Api -c Release
-$env:ASPNETCORE_ENVIRONMENT = 'Demo'
-dotnet run --project src/backend/ProtectYou.Api -c Release --no-build --no-launch-profile -- reseed
-dotnet run --project src/backend/ProtectYou.Api -c Release --no-build --no-launch-profile
-```
-
-Open `http://localhost:5080/`. The API serves the built SPA from `src/backend/ProtectYou.Api/wwwroot` and falls back to `index.html` for client routes. Anything under `/api` that is not an endpoint returns a `ROUTE_NOT_FOUND` `ProblemDetails`, never the SPA.
-
-### Tests
-
-```powershell
-dotnet test tests/backend/ProtectYou.Domain.Tests
-dotnet test tests/backend/ProtectYou.Api.IntegrationTests
-npm test --prefix src/frontend
-```
-
-The integration tests need the `protectyou_test` database. Running the whole integration project in one `dotnet test` can stall on the shared test database; run it in groups with `--filter`, for example `--filter "FullyQualifiedName~Commands."`, then `Documents.`, `Caseload.`, `Auth.`.
-
-Playwright E2E runs against the `Demo` host, locally only (not in CI). Build the SPA and the Release API first (see "Demo"). Playwright's global set-up runs `reseed` and its web server starts the API, so nothing else must be listening on port 5080. The demo password comes from the environment, not from a file:
-
-```powershell
+dotnet build src/backend/ProtectYou.slnx -c Release
 $env:Demo__Password = '<demo-password>'
 cd src/frontend
-npx playwright install chromium
-npx playwright test
+npx playwright install chromium     # first time only; Edge uses the installed browser
+npx playwright test                 # all specs, Chromium and Edge (about 20 minutes)
+npx playwright test payments.spec.ts --project=chromium   # one spec in one browser
 ```
 
-`npx playwright test --project=chromium` runs one browser. `tests/e2e/timing.spec.ts` prints the front-end timing checks (INP, navigation, action-to-view). Lighthouse LCP and cold start are measured by hand.
+The specs live in `tests/e2e/`; the configuration is `src/frontend/playwright.config.ts`. `tests/e2e/timing.spec.ts` prints the front-end timing checks (INP, navigation, action to view).
 
-Source checks used by CI, runnable locally:
+### Source checks (also run by CI)
 
 ```powershell
 node src/frontend/scripts/check-no-literal-text.mjs
 node src/frontend/scripts/check-message-keys.mjs
 node src/frontend/scripts/check-no-raw-html.mjs
-node src/frontend/scripts/check-api-models.mjs
+node src/frontend/scripts/check-api-models.mjs   # needs artifacts/openapi/v1.json, see "API"
 node scripts/check-deny-list.mjs
 ```
 
-## Demo accounts
+### What CI runs
 
-Three seeded accounts share one public demo password (the `Demo:Password` value you set). This is not real security.
+On every push and pull request, `.github/workflows/ci.yml` does the following:
+1. Starts a PostgreSQL 18 service container.
+2. Restores packages in locked mode and builds in Release with warnings as errors.
+3. Runs the domain and integration tests (performance excluded).
+4. Builds and unit-tests the front end and runs the source checks.
+5. Audits NuGet and npm packages for known vulnerabilities, and checks for AI SDKs and raw SQL.
 
-| Username | Role | May do |
-|---|---|---|
-| `adjuster.a` | Adjuster | Pick up, reserve, approve, pay, close, reopen, take over; add notes, messages, documents |
-| `adjuster.b` | Adjuster | Same, as a second person for the two-window scenarios |
-| `manager` | Claims Manager | Read-only: "All open claims", "Closed claims", search, claim detail and history |
-
-The walkthrough script is `docs/walkthrough.md`. The API usage guide is `docs/claims-workbench.md`.
+Playwright and the performance tests stay local ([ADR-0014](docs/adr/0014-ci-on-github-actions.md)).
 
 ## Configuration
 
@@ -199,47 +330,43 @@ The walkthrough script is `docs/walkthrough.md`. The API usage guide is `docs/cl
 | `Seeding:SeedOnStart` | `appsettings.json` | Seed-if-empty on a normal start |
 | `Documents:RootPath` | `appsettings.json` | Default `%LOCALAPPDATA%\ProtectYou\documents` |
 | `BusinessDefaults:*` | `appsettings.json` | Markets, currencies, thresholds (pick-up 48 h, payment needs action 48 h), text lengths, decline reasons, document types and limits |
-| `BusinessDefaults:AgeingBuckets` | `appsettings.json` | S1 dashboard ageing buckets in days since report: 0-7, 8-30, 31-90, 91 and over (last `ToDays` is `null`) |
-| `BusinessDefaults:ApprovalThresholds` | `appsettings.json` | S2 per-currency large-payment threshold: GBP 5,000.00, EUR 6,000.00, INR 500,000.00, AUD 10,000.00, USD 7,500.00 (illustrative demo values) |
-| `BusinessDefaults:InMotorSurveyorThreshold` | `appsettings.json` | S4 advisory shows on an open IN motor claim whose Indemnity reserve plus excess is above INR 50,000.00 |
+| `BusinessDefaults:AgeingBuckets` | `appsettings.json` | Dashboard ageing buckets in days since report: 0-7, 8-30, 31-90, 91 and over (last `ToDays` is `null`) |
+| `BusinessDefaults:ApprovalThresholds` | `appsettings.json` | Per-currency large-payment threshold: GBP 5,000.00, EUR 6,000.00, INR 500,000.00, AUD 10,000.00, USD 7,500.00 (illustrative demo values) |
+| `BusinessDefaults:InMotorSurveyorThreshold` | `appsettings.json` | The surveyor advisory shows on an open IN motor claim whose Indemnity reserve plus excess is above INR 50,000.00 |
 | `Localization:SupportedLanguages` | `appsettings.json` | First entry is the default; only `en` today |
 
-### Adding a language and changing labels
+The API validates the whole configuration at start-up and refuses to start with a clear message if anything is missing or inconsistent.
 
-All user-displayed text lives in resource files, not code (ADR-0015, HLD-6.15). To add a language, add a sibling resource file for each resource family (`.resx` satellites in the API and Infrastructure, and a `<lang>.json` for the SPA) and add the language code to `Localization:SupportedLanguages`. The API refuses to start if any family lacks the language. No code change is needed. Changing a label, or adding a decline reason, document type or market, needs a configuration entry **and** a resource entry, plus a rebuild.
+### Adding a language or changing labels
 
-## Repository layout
+All user-displayed text lives in resource files, not code ([ADR-0015](docs/adr/0015-user-displayed-text-in-resource-files.md)). To add a language:
+1. Add a sibling resource file for each resource family: `.resx` satellites in the API and Infrastructure, and a `<lang>.json` for the SPA.
+2. Add the language code to `Localization:SupportedLanguages`.
 
-```
-src/
-  backend/                    .NET 11 solution (ProtectYou.slnx)
-    ProtectYou.Domain/            domain model, rules and state machines (no framework code)
-    ProtectYou.Application/       use cases, ports, the command pipeline
-    ProtectYou.Infrastructure/    EF Core persistence, document store, seeding, configuration
-    ProtectYou.Api/               minimal API endpoints, ProblemDetails, auth, limits; serves the SPA in Demo
-  frontend/                   Angular app (one package.json; Playwright runs from here)
-    src/              application code; user-facing text in the messages file (H52)
-    scripts/          text, message-key, raw-HTML and API-model checks
-tests/
-  backend/
-    ProtectYou.Domain.Tests/          fast tests of Domain and Application (no database)
-    ProtectYou.Api.IntegrationTests/  API tests against protectyou_test; Unit/ holds the DB-free ones
-  e2e/                        Playwright end-to-end tests (config in src/frontend/playwright.config.ts)
-Directory.Build.props         build properties for every .NET project under src/ and tests/
-Directory.Packages.props      central NuGet version pins
-global.json                   .NET SDK pin
-.config/dotnet-tools.json     pins dotnet-ef (used by CI; not needed to run the app)
-docs/                         API guide, walkthrough script, adr/ (architecture decisions)
-specs/                        SDD requirements, design and tasks
-scripts/                      repository-wide checks (deny list)
-.github/workflows/            CI
+The API refuses to start if any family lacks the language. No code change is needed.
+
+Changing a label, or adding a decline reason, document type or market, needs a configuration entry **and** a resource entry, plus a rebuild.
+
+## API
+
+The API has 45 endpoints under `/api`. All are JSON except document upload (`multipart/form-data`) and download (the file bytes). The full list, with errors and worked examples, is in [`docs/claims-workbench.md`](docs/claims-workbench.md).
+
+The machine-readable contract is `artifacts/openapi/v1.json`. It is generated, not committed. To regenerate it:
+
+```powershell
+dotnet test tests/backend/ProtectYou.Api.IntegrationTests -c Release --filter "FullyQualifiedName~Contract.OpenApiExport"
 ```
 
-Each test folder mirrors a feature folder of the code it tests (for example `Commands/`, `Documents/`, `Caseload/`).
+Conventions in short:
+
+- Sign in with `POST /api/auth/sign-in`, then send `Authorization: Bearer <accessToken>`.
+- Every claim command (not the two preview calls) needs an `Idempotency-Key` header. Except for notes, documents and messages, it also needs an `If-Match` header holding the claim's current `ETag` (from `GET /api/claims/{claimNumber}`).
+- Errors are RFC 9457 `ProblemDetails` with a stable `code` member, for example `STALE_VERSION` (412), `RATE_LIMITED` (429), `REQUEST_TIMEOUT`, `REQUEST_TOO_LARGE` (413).
+- Monetary amounts are decimal strings with an ISO currency code.
 
 ## Architecture and design decisions
 
-Modular monolith with light domain-driven layering (Domain, Application, Infrastructure, Api) and an Angular SPA, served from one origin on loopback. Full design: `specs/features/claims-workbench/design.md`.
+A modular monolith with light domain-driven layering and an Angular SPA, served from one origin on loopback. The full design (HLD, LLD and UML) is in [`specs/features/claims-workbench/design.md`](specs/features/claims-workbench/design.md), and the requirements are in the same folder.
 
 | ADR | Decision |
 |---|---|
@@ -260,21 +387,6 @@ Modular monolith with light domain-driven layering (Domain, Application, Infrast
 | [0015](docs/adr/0015-user-displayed-text-in-resource-files.md) | User-displayed text in resource files |
 | [0016](docs/adr/0016-cross-cutting-runtime-concerns.md) | Cross-cutting runtime concerns |
 
-## API
-
-The API has 40 endpoints under `/api`, all JSON except document upload (`multipart/form-data`) and download (the file bytes). The list and examples are in [`docs/claims-workbench.md`](docs/claims-workbench.md). The machine-readable contract is `artifacts/openapi/v1.json`; it is generated, not committed. To regenerate it:
-
-```powershell
-dotnet test tests/backend/ProtectYou.Api.IntegrationTests -c Release --filter "FullyQualifiedName~Contract.OpenApiExport"
-```
-
-Conventions in short:
-
-- Sign in with `POST /api/auth/sign-in`, then send `Authorization: Bearer <accessToken>`.
-- Every claim command (not the two preview calls) needs an `Idempotency-Key` header and, except notes, documents and messages, an `If-Match` header holding the claim's current `ETag` (from `GET /api/claims/{claimNumber}`).
-- Errors are RFC 9457 `ProblemDetails` with a stable `code` member (for example `STALE_VERSION` 412, `RATE_LIMITED` 429, `REQUEST_TIMEOUT`, `REQUEST_TOO_LARGE` 413).
-- Monetary amounts are decimal strings.
-
 ## Known gaps
 
 ### Demo security: not production
@@ -291,25 +403,25 @@ The demo is a local single-machine build. One line per gap on what production wo
 8. **Secrets:** plain-text user-secrets or environment variables. Production: a vault or managed identity.
 9. **Documents:** file-signature check only; no malware scanning, no encryption at rest.
 10. **Personal data:** synthetic only; no retention, erasure or subject-access handling, no database encryption at rest.
-11. **Availability and rate limit:** the RK-7 partial reversal (H54). Rate limiting is now built, with per-person and global limits and permissive local defaults. On loopback every caller is `127.0.0.1`, so these limits stop a runaway client and are **not** abuse or brute-force protection. Limiter state is in memory in one process. There is no backup or restore. Production would add distributed limits at the gateway, per client address and per tenant, edge DDoS protection, and backup and restore.
+11. **Availability and rate limit:** rate limiting is built, with per-person and global limits and permissive local defaults (H54, a partial reversal of RK-7). On loopback every caller is `127.0.0.1`, so these limits stop a runaway client and are **not** abuse or brute-force protection. Limiter state is in memory in one process. There is no backup or restore. Production would add distributed limits at the gateway, per client address and per tenant, edge DDoS protection, and backup and restore.
 12. **Monitoring:** console logging only; no central log store or alerting.
 13. **Delivery pipeline:** CI builds, tests and audits only; no SAST, secret, dependency or container scanning gates.
 14. **Browser hardening, CSP `'unsafe-inline'` styles (SEC-OQ-2):** `style-src 'self' 'unsafe-inline'` lets Angular and Angular Material inject styles. `script-src 'self'` stays strict, which protects the token. Production: nonce-based styles.
-15. **Payments and letters:** simulated only; no bank data, sanctions or KYC, no real channels.
+15. **Payments, letters and emails:** simulated only; no bank data, sanctions or KYC, no real channels.
 
 TLS, SSO, least-privilege roles and key management stay declared, not built.
 
 ### Runtime-async is off
 
-`runtime-async` is a preview feature of .NET 11, so it is not enabled (product owner, 2026-12-16). Revisit trigger: Microsoft drops the preview label for the SDK band in `global.json`. The code is written so the switch can be flipped without code changes.
+`runtime-async` is a preview feature of .NET 11, so it is not enabled (product owner, 2026-12-16). Revisit it when Microsoft drops the preview label for the SDK band in `global.json`. The code is written so the switch can be flipped without code changes.
 
 ### Product gaps
 
-The domain gaps S2-S24 in `specs/00-domain-rules.md` section 6 apply (for example no new-claim intake, no reporting-currency view, only three letters, no repair-route and invoice matching), as do the regulatory notes there (market rules are researched defaults, not claimed compliance).
+The domain gaps S2-S24 in `specs/00-domain-rules.md` section 6 apply. For example: no new-claim intake, no reporting-currency view, only three letters, no repair-route and invoice matching. The regulatory notes there apply too: market rules are researched defaults, not claimed compliance.
 
 ## Measured performance (NFR-12)
 
-Measured by `tests/e2e/timing.spec.ts` on the Demo host (seeded D1 data, warm, one worker, local machine), 2026-12-18. Figures are the 75th percentile.
+Measured by `tests/e2e/timing.spec.ts` on the Demo host (seeded demo data, warm, one worker, local machine), 2026-12-18. Figures are the 75th percentile.
 
 | Measure | Budget | Chromium | Edge |
 |---|---|---|---|
@@ -322,11 +434,11 @@ Measured by `tests/e2e/timing.spec.ts` on the Demo host (seeded D1 data, warm, o
 | Sign-in form visible (cold page load) | (recorded) | 217 ms | 175 ms |
 | First and largest contentful paint (Playwright) | (recorded) | 208 ms | 160 ms |
 
-NFR-12i (Lighthouse LCP) and NFR-12l (API cold start) are manual checks and are not in this table: the paint figures above come from Playwright, not Lighthouse.
+NFR-12i (Lighthouse LCP) and NFR-12l (API cold start) are manual checks and are not in this table. The paint figures above come from Playwright, not Lighthouse.
 
 ## Time spent
 
-Brief target 2-3 h with a 5 h hard cap. The build deliberately exceeds it and the excess is declared (H31, product owner).
+The brief targeted 2-3 hours with a 5-hour hard cap. The build deliberately exceeds it, and the excess is declared (H31, product owner).
 
 | Item | Estimate |
 |---|---|
@@ -335,8 +447,15 @@ Brief target 2-3 h with a 5 h hard cap. The build deliberately exceeds it and th
 | Runtime concerns (H54, RK-9) | about 2-3.5 h extra |
 | Cumulative build estimate | about 13-18 h of effort |
 
-The H53 parallel engineer team shortens elapsed time, not effort. Elapsed calendar time, from git: the project started on 2026-12-13, design was approved on 2026-12-15, and implementation (Phase 3) ran from 2026-12-16 to 2026-12-18. Effort is not measured; see `AI_JOURNAL.md` for the decisions made along the way.
+The H53 parallel engineer team shortens elapsed time, not effort. Elapsed calendar time, from git: the project started on 2026-12-13, the design was approved on 2026-12-15, and implementation (Phase 3) ran from 2026-12-16 to 2026-12-18. Effort is not measured; see `AI_JOURNAL.md` for the decisions made along the way.
 
 ## What next
 
-Priority list from the domain rules: market-scoped access, reassignment and a team-lead view, Void payment and the `Sent` payment state, authority limits, real repairer and letter delivery, catastrophe events. Also dark mode. The four stretches (Manager dashboard, payment approval, claimant email, India surveyor advisory) are built.
+The priority list from the domain rules:
+- market-scoped access;
+- reassignment and a team-lead view;
+- Void payment and the `Sent` payment state;
+- authority limits;
+- real repairer and letter delivery;
+- catastrophe events;
+- dark mode.
