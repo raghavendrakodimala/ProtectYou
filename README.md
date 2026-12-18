@@ -434,7 +434,39 @@ Measured by `tests/e2e/timing.spec.ts` on the Demo host (seeded demo data, warm,
 | Sign-in form visible (cold page load) | (recorded) | 217 ms | 175 ms |
 | First and largest contentful paint (Playwright) | (recorded) | 208 ms | 160 ms |
 
-NFR-12i (Lighthouse LCP) and NFR-12l (API cold start) are manual checks and are not in this table. The paint figures above come from Playwright, not Lighthouse.
+The paint figures above come from Playwright, not Lighthouse.
+
+### First load and cold start (NFR-12i, NFR-12l)
+
+These are manual measurements, taken on the same local Windows 11 laptop on 2026-12-18. They use the Release build, the Demo host and the production front end served by the API.
+
+| Measure | Budget | Result |
+|---|---|---|
+| NFR-12i LCP, sign-in page, cold (Lighthouse, desktop preset, median of 3) | 2.5 s | **0.85 s** |
+| NFR-12i LCP, sign-in page, warm (Lighthouse, median of 3) | 1.5 s | **0.81 s** |
+| NFR-12i LCP, signed-in caseload, cold (Playwright, same throttling, median of 3) | 2.5 s | **0.94 s** |
+| NFR-12i LCP, signed-in caseload, warm (Playwright, median of 6) | 1.5 s | **0.85 s** |
+| NFR-12l cold start: process start to first answered request (5 runs) | 5 s (report only) | **6.0 s median, 6.3 s max: over the target** |
+
+- **Lighthouse:**
+  - Version 12, headless Chrome, `--preset=desktop` with its default simulated throttling (40 ms round trip, about 10 Mbit/s).
+  - Performance score 0.99, total blocking time 0 ms, sign-in page transfer 563 KiB.
+  - Without throttling, the sign-in LCP is 0.50 s.
+- **Cold and warm runs:**
+  - "Cold" is a new browser profile with nothing cached.
+  - "Warm" reuses the same browser process and profile.
+  - Every response, static files included, is sent with `Cache-Control: no-store`, so even a warm page downloads the bundle again. NFR-04 requires `no-store` on API responses; see What next.
+- **Signed-in page:** the session token lives in the tab's `sessionStorage`, so Lighthouse cannot sign in. The signed-in page is measured instead with a `PerformanceObserver` in Playwright, under the same network throttling.
+- **Cold-start method:**
+  - Start `ProtectYou.Api.dll` directly with PostgreSQL already running, then call `POST /api/auth/sign-in` every 50 ms until the first 200.
+  - Sign-in is the only anonymous endpoint that reads the database.
+- **Where the cold start goes:**
+  - Host and configuration: 0.7 s.
+  - First database connection, EF Core model, start-up checks, seed-if-empty and idempotency purge: about 3.4 s.
+  - Orphan sweep and Kestrel start: about 0.7 s.
+  - The server listens at about 4.8 s.
+  - The first sign-in then takes about 1.1 s; a later sign-in takes 0.15–0.2 s.
+  - Under other load on the machine, the median rose to 7.2 s.
 
 ## Time spent
 
@@ -459,3 +491,7 @@ The priority list from the domain rules:
 - real repairer and letter delivery;
 - catastrophe events;
 - dark mode.
+
+Two performance follow-ups come from the measurements above. Both are design changes:
+- **Cold start (NFR-12l):** warm up the EF Core model and the database connection pool during start-up, or use a compiled model, so the first request does not pay for them.
+- **Static file caching:** send `no-store` only on API responses, and let the hashed static bundles be cached (`Cache-Control: public, max-age=31536000, immutable`). The `material-symbols` icon font alone is 318 KiB of the 563 KiB on the sign-in page.
