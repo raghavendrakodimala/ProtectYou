@@ -51,7 +51,7 @@ public sealed class BusinessDefaultsOptions
     public List<AgeingBucketSettings> AgeingBuckets { get; set; } = [];
     /// <summary>S4: the India motor surveyor advisory threshold (amount and currency, DOM-102).</summary>
     public ThresholdSettings InMotorSurveyorThreshold { get; set; } = new();
-    /// <summary>Stretch 2: the large-payment approval threshold per currency (FR-139); empty means no payment needs approval.</summary>
+    /// <summary>Stretch 2: the large-payment approval threshold per currency (FR-139); exactly one entry for every listed currency (LLD-4).</summary>
     public List<ApprovalThresholdSettings> ApprovalThresholds { get; set; } = [];
 
     /// <summary>How long idempotency records are kept, in hours (at least <c>Auth:TokenLifetime</c>, SA-02).</summary>

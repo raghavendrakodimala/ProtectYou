@@ -88,7 +88,8 @@ public static class ApprovalEndpoints
         HttpContext context,
         CancellationToken ct)
     {
-        var envelope = CommandEndpointSupport.BindEnvelope(context, ClaimNumber.Normalize(claimNumber), versioned: true);
+        var envelope = CommandEndpointSupport.BindEnvelope(
+            context, ClaimNumber.Normalize(claimNumber), versioned: true, paymentNumber: paymentNumber);
         if (!envelope.IsSuccess)
         {
             return CommandEndpointSupport.Refuse(envelope.Error, context, mapper);
@@ -115,7 +116,8 @@ public static class ApprovalEndpoints
         ArgumentNullException.ThrowIfNull(request);
 
         var envelope = CommandEndpointSupport.BindEnvelope(
-            context, ClaimNumber.Normalize(claimNumber), versioned: true, CommandEndpointSupport.BodyBytes(request, json.Value.SerializerOptions));
+            context, ClaimNumber.Normalize(claimNumber), versioned: true, CommandEndpointSupport.BodyBytes(request, json.Value.SerializerOptions),
+            paymentNumber);
         if (!envelope.IsSuccess)
         {
             return CommandEndpointSupport.Refuse(envelope.Error, context, mapper);

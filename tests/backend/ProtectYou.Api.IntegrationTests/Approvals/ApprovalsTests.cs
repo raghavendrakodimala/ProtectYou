@@ -152,6 +152,60 @@ public sealed class ApprovalsTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
     }
 
+    [Theory]
+    [InlineData("approve", null)]
+    [InlineData("reject", "{\"reason\":\"The invoice does not match the estimate.\"}")]
+    public async Task The_same_key_and_request_replays_the_stored_200_with_the_current_ETag(string step, string? json)
+    {
+        var token = Token(SeedScenarioCatalogue.Manager);
+        var before = await LoadAsync();
+        var key = TestSupport.NewKey();
+        using var first = await PostAsync(step, 1, token, key, before.Version, json);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        var firstBody = await first.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        // A replay needs no matching If-Match: the stored outcome answers (CP-3).
+        using var replay = await PostAsync(step, 1, token, key, before.Version, json);
+
+        Assert.Equal(HttpStatusCode.OK, replay.StatusCode);
+        Assert.Equal($"\"{before.Version + 1}\"", Assert.Single(replay.Headers.GetValues("ETag")));
+        Assert.Equal(firstBody, await replay.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(before.Version + 1, (await LoadAsync()).Version);
+    }
+
+    [Theory]
+    [InlineData("approve", null)]
+    [InlineData("reject", "{\"reason\":\"The invoice does not match the estimate.\"}")]
+    public async Task The_same_key_on_another_payment_of_the_claim_is_422_IDEMPOTENCY_KEY_REUSED(string step, string? json)
+    {
+        var token = Token(SeedScenarioCatalogue.Manager);
+        var second = await RequestSecondPaymentAsync();
+        var key = TestSupport.NewKey();
+        using var first = await PostAsync(step, 1, token, key, second.Version, json);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+
+        using var reused = await PostAsync(step, second.Number, token, key, second.Version + 1, json);
+
+        var problem = await ProblemAsync(reused, HttpStatusCode.UnprocessableEntity);
+        Assert.Equal("IDEMPOTENCY_KEY_REUSED", (string?)problem["code"]);
+        Assert.True((await LoadAsync()).Payments.Single(p => p.Number == second.Number).IsAwaitingApproval());
+    }
+
+    [Fact]
+    public async Task Reject_with_the_same_key_and_another_reason_is_422_IDEMPOTENCY_KEY_REUSED()
+    {
+        var token = Token(SeedScenarioCatalogue.Manager);
+        var before = await LoadAsync();
+        var key = TestSupport.NewKey();
+        using var first = await PostAsync("reject", 1, token, key, before.Version, Reason);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+
+        using var reused = await PostAsync("reject", 1, token, key, before.Version + 1, "{\"reason\":\"A different reason for the same key.\"}");
+
+        var problem = await ProblemAsync(reused, HttpStatusCode.UnprocessableEntity);
+        Assert.Equal("IDEMPOTENCY_KEY_REUSED", (string?)problem["code"]);
+    }
+
     [Fact]
     public async Task An_unknown_payment_is_404_PAYMENT_NOT_FOUND()
     {
@@ -161,6 +215,29 @@ public sealed class ApprovalsTests(TestDatabase database) : IAsyncLifetime
 
         var problem = await ProblemAsync(response, HttpStatusCode.NotFound);
         Assert.Equal("PAYMENT_NOT_FOUND", (string?)problem["code"]);
+    }
+
+    /// <summary>
+    /// Requests a second large payment on the claim (gross 1,500.00 to the first payment's repairer, taking the claim's committed
+    /// total over the threshold), so two payments await approval on one claim. Returns the new payment's number and the claim's version.
+    /// </summary>
+    private async Task<(int Number, int Version)> RequestSecondPaymentAsync()
+    {
+        var before = await LoadAsync();
+        var body = new JsonObject
+        {
+            ["costType"] = "Indemnity",
+            ["payeeType"] = "Repairer",
+            ["payeeId"] = before.Payments.Single(p => p.Number == 1).PayeeId,
+            ["grossAmount"] = "1500.00",
+        };
+        using var response = await SendAsync(
+            HttpMethod.Post, $"/api/claims/{Claim}/payments", Token(SeedScenarioCatalogue.AdjusterA), TestSupport.NewKey(), before.Version, body.ToJsonString());
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var after = await LoadAsync();
+        var created = after.Payments.Single(p => p.Number != 1);
+        Assert.True(created.IsAwaitingApproval());
+        return (created.Number, after.Version);
     }
 
     private string Token(SeedUser user) =>

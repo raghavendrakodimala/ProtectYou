@@ -134,6 +134,10 @@
     <value>Start-up refused: an approval threshold in BusinessDefaults:ApprovalThresholds names the currency '{currency}', which is not listed in BusinessDefaults:Currencies. Add the currency or correct the threshold.</value>
     <comment>BusinessDefaultsValidator (LLD-4, Stretch 2). Args: currency.</comment>
   </data>
+  <data name="BusinessDefaults.ApprovalThresholdMissing" xml:space="preserve">
+    <value>Start-up refused: the currency '{currency}' listed in BusinessDefaults:Currencies has no approval threshold in BusinessDefaults:ApprovalThresholds. Give each listed currency one.</value>
+    <comment>BusinessDefaultsValidator (LLD-4, Stretch 2). Args: currency.</comment>
+  </data>
   <data name="BusinessDefaults.ApprovalThresholdDuplicate" xml:space="preserve">
     <value>Start-up refused: the currency '{currency}' has more than one approval threshold in BusinessDefaults:ApprovalThresholds. Give each currency one.</value>
     <comment>BusinessDefaultsValidator (LLD-4, Stretch 2). Args: currency.</comment>

@@ -3,9 +3,6 @@ using ProtectYou.Domain.SharedKernel;
 
 namespace ProtectYou.Application.Claims;
 
-// REBASE (T5.06): T5.02 owns PaymentSummaryRecord (design.md "Where the read records live": Claims/ClaimSummary.cs). This
-// copy exists only so E14 compiles before T5.02 merges; delete it when T5.02's lands and keep T5.02's members.
-
 /// <summary>
 /// A payment's summary fields (read record of <c>PaymentSummaryDto</c>; LD-28: <paramref name="PayeeMaskDigits"/> and
 /// <paramref name="RetryUnavailableReasonCode"/> stand in for the two display texts).

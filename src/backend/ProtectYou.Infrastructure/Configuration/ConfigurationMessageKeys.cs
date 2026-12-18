@@ -98,6 +98,9 @@ public static class ConfigurationMessageKeys
     /// <summary>An approval threshold names a currency that is not in <c>Currencies</c>. Args: <c>currency</c>.</summary>
     public const string ApprovalThresholdCurrencyUnknown = "BusinessDefaults.ApprovalThresholdCurrencyUnknown";
 
+    /// <summary>A listed currency has no approval threshold (LLD-4: one per configured currency). Args: <c>currency</c>.</summary>
+    public const string ApprovalThresholdMissing = "BusinessDefaults.ApprovalThresholdMissing";
+
     /// <summary>A currency has more than one approval threshold. Args: <c>currency</c>.</summary>
     public const string ApprovalThresholdDuplicate = "BusinessDefaults.ApprovalThresholdDuplicate";
 
@@ -137,6 +140,7 @@ public static class ConfigurationMessageKeys
             [RootPathInsideWebRoot] = [],
             [ReferenceLabelsMissing] = ["keys"],
             [ApprovalThresholdCurrencyUnknown] = ["currency"],
+            [ApprovalThresholdMissing] = ["currency"],
             [ApprovalThresholdDuplicate] = ["currency"],
             [ApprovalThresholdAmountInvalid] = ["currency"],
         }.ToFrozenDictionary(StringComparer.Ordinal);
