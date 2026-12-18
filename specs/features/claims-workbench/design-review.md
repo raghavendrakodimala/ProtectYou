@@ -82,8 +82,8 @@ The design is strong overall. The command pipeline order, the version-based mone
 
 - **Location:** Angular "Folder layout" (`core/api/models.ts`); heading "TypeScript interfaces (`core/api/models.ts` …)".
 - **Problem:** the repository rule and the HLD both fix the location of the DTO mirrors. Tasks generated from this LLD would break the rule, and `/verify-sdd-slice` checks it.
-- **Rule:** `.claude/rules/angular-frontend.md` ("Keep TypeScript interfaces in `frontend/src/app/core/models/`"); HLD-6.13; HLD-9.16.
-- **Required change:** move the models to `frontend/src/app/core/models/` (for example `core/models/api.models.ts`, split per area if preferred). Update the folder layout and the contract-test path.
+- **Rule:** `.claude/rules/angular-frontend.md` ("Keep TypeScript interfaces in `src/frontend/src/app/core/models/`"); HLD-6.13; HLD-9.16.
+- **Required change:** move the models to `src/frontend/src/app/core/models/` (for example `core/models/api.models.ts`, split per area if preferred). Update the folder layout and the contract-test path.
 
 #### SAR-1-08 (minor): the MVP Send does not re-check available to pay
 

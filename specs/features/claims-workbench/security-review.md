@@ -311,7 +311,7 @@ Severity scale:
   - Everything that protects the token in `sessionStorage` depends on never rendering data as HTML. Nothing checks this rule.
   - After sign-in, `returnUrl` is followed without any stated validation, which is an open-redirect pattern.
 - **Required change:**
-  1. A lint or grep check in the front-end test step fails on any of these in `frontend/src`:
+  1. A lint or grep check in the front-end test step fails on any of these in `src/frontend/src`:
      - `[innerHTML]`;
      - `innerHTML =`;
      - `outerHTML`;
@@ -775,7 +775,7 @@ None of them weakens a control once aligned. I will confirm them in the LLD-H54 
 | S54-07 uploads and the unit of work | The body is read and streamed to disk under the request token. A partial file is deleted with `CancellationToken.None` on cancellation, timeout or failure, and the orphan sweep stays as the backstop. The token-free region starts only once the body is fully on disk. From CP-7 `BeginAsync` onward, the pipeline passes `CancellationToken.None`, bounded by the database command timeout. The work is awaited inside the endpoint, with no `Task.Run`, fire-and-forget or background queue. TIMEOUT-2 adds a cancellation while the body is still streaming. | **Closed** |
 | S54-09 refusal logging | `RateLimited` (1002) at `Debug` for every refusal, and `RateLimitedWarning` (1005) at most once per (policy, partition) per 10 s. The gate is a framework `PartitionedRateLimiter<string>` with no queue. Its partitions are bounded (policies × seeded users plus the constant partitions), and its state is owned by the framework. Arguments: route template, policy, user id. | **Closed** |
 | S54-02 detail | `IdentityLog` 7000 `SignInSucceeded` logs the user id and the stored name. 7001 `SignInFailed` logs no submitted value. | **Closed** |
-| Analyzers | New `backend/src/.editorconfig` sets CA1848, CA2254, CA2016 and CA2012 to `error` explicitly, plus CA1849, CA2017 and CA1873. It applies to `src` only. The Release build with `-warnaserror` fails on them, and no analyzer package is added. | **Closed** |
+| Analyzers | New `src/backend/.editorconfig` sets CA1848, CA2254, CA2016 and CA2012 to `error` explicitly, plus CA1849, CA2017 and CA1873. It applies to `src` only. The Release build with `-warnaserror` fails on them, and no analyzer package is added. | **Closed** |
 | Queue sentences (three leftovers from the closure above) | The options say "no queue anywhere", with `QueueLimit = 0` in code and no queue option. The global cap has no queue and answers 429 at once. The timeouts bullet now says "no empty 2xx because no limiter queues". The TIMEOUT-3 row matches HLD-6.16. | **Closed** |
 | Also checked | `RejectionStatusCode` is 429, and `Retry-After` is max(1, rounded-up retry-after) else 1. Partition key: the authenticated user-id claim only, otherwise a constant partition. There is no switch or exemption, and options validation rejects zero. `SuppressDiagnosticsCallback` stays at its default, so each 500 is logged once. A timeout during CP-7…CP-9 does not produce a 504: the command completes, which is deterministic and correct. | Sound |
 

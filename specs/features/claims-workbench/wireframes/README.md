@@ -86,6 +86,6 @@ The text uses Excalidraw's *Helvetica* font family so that labels stay plain and
 
 The PNGs are real exports of the frames in these `.excalidraw` files. They were made with the `exportToBlob` function of `@excalidraw/excalidraw` 0.18.1, running in headless Chrome: one PNG per frame, using `exportingFrame`, at 1280×720.
 
-The generator and the contrast script live only in a temporary folder outside the repository. Nothing related to Excalidraw is installed in `backend/` or `frontend/`.
+The generator and the contrast script live only in a temporary folder outside the repository. Nothing related to Excalidraw is installed in `src/backend/` or `src/frontend/`.
 
 The palette is a single parameter of the generator. If the product owner picks A or C, all frames are re-generated in that palette with the same layout and content.
