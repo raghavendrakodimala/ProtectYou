@@ -6359,3 +6359,73 @@ Verdict: **CONFORMS** (no blocking findings).
 Non-blocking:
 1. `frontend/src/app/features/dashboard/fixtures.ts:1`: a fixture used only by specs lives beside the production code. It is not imported by any production file, so the bundle does not include it. Move it to a spec-support location when the folder is next touched.
 2. `backend/src/ProtectYou.Api/Program.cs:336-342,475,508,517`: the startup, seeding and reseed calls pass `CancellationToken.None`. This is acceptable for one-off startup work. `IHostApplicationLifetime.ApplicationStopping` would let a shutdown cancel a long reseed.
+
+## Final code audit, part 2 (post-S1 changes)
+
+lead-engineer, 2026-12-18.
+
+**Scope:**
+- S2 payment approval: E42–E44, migration 0004, seed claims UK-MOT-000193/000194, stress seeding.
+- S3 claimant email: E45, LD-32, migration 0005.
+- The clean-code batch: CC-B1..B16, CC-F1..F8.
+- The repository layout move: `src/backend`, `src/frontend`, `tests/backend`, `tests/e2e`.
+- The orchestrator fixes:
+  - PaymentSummaryRecord member order;
+  - MigrateVerbTests reset;
+  - request-payment `amountValid`;
+  - surveyor-advisory spec;
+  - 31 seed claims.
+
+**Checks at audit time:** the Release build with warnings as errors, the Domain tests (1502) and the DB-free Unit tests (562) passed. The front-end and deny-list checks also passed.
+
+**Verdict at audit: CHANGES_REQUESTED** (one blocking finding).
+
+**Confirmed conforming:**
+- **S2:**
+  - `PaymentApprovalPolicy` matches INV-43.
+  - The P5/P6 guards apply, and the threshold is the one in force at decision time.
+  - `APPROVAL_REQUIRED` on Send and on bank rejection; Cancel allowed.
+  - `Authorised` counts as waiting.
+  - The 0004 columns, checks, index and `payments_guard` successors are as in the migration plan.
+  - `ApprovalRowDto`, `PaymentPreviewDto` and `PaymentSummaryDto.AwaitingApproval` are in contract order.
+  - E43/E44 refuse an adjuster with `NOT_PERMITTED_TO_APPROVE`.
+- **S3:**
+  - E45 is an append: no `If-Match`, 201 `AppendResponse<MessageDto>`, `AdjusterOnly`.
+  - Subject and text follow `MessageText` with `field`.
+  - There is one claimant thread, and it is never awaiting reply.
+  - The reply-owed predicate is repairer-only.
+  - LD-21 counts include claimant emails.
+- **Clean-code batch:** behaviour is preserved:
+  - outcome projection;
+  - `AsAdjusterCommand`;
+  - primary constructors keep their guards;
+  - `Claim.Close` order is unchanged.
+
+  Domain and Application stay free of framework code.
+- **Layout:** the slnx, project references, `angular.json` output path, Playwright and CI paths agree.
+
+**Blocking:**
+- **B-1** `ApprovalEndpoints.cs`: E43/E44 built the idempotency fingerprint without the payment number (T3.09 Amendment A). A reused key on another payment of the same claim would replay the first decision instead of returning 422 `IDEMPOTENCY_KEY_REUSED`.
+
+**Non-blocking:**
+- **M-1:** replay and key-reuse tests for E43/E44.
+- **N-1:** LLD-4 "one threshold per configured currency" was not enforced.
+- **N-2:** stale "REBASE (T5.06)" comments.
+- **N-3:** the AC-15.3 claimant-link text and the `PaymentSummaryDto`/`PaymentPreviewDto` S2 comments were superseded.
+- **N-4:** the Playwright reseed path depended on the working directory.
+
+**Resolution (orchestrator, 2026-12-18):** all findings are closed.
+- **B-1:** E43/E44 now pass `paymentNumber` to the envelope, as E34–E36 do.
+- **M-1:** five replay and key-reuse tests were added. The two other-payment tests fail without the B-1 fix.
+- **N-1:** the validator now requires exactly one threshold for every configured currency (new resource key `BusinessDefaults.ApprovalThresholdMissing`). The LLD-4 row states it.
+- **N-2:** the comments are removed.
+- **N-3:** the design text is amended.
+- **N-4:** both Playwright files resolve the API project from their own folder.
+
+Re-verified on the merged branch:
+- the Release build;
+- the Domain tests (1509);
+- 380 integration tests across approvals, dashboard, surveyor advisory, idempotency, business defaults, payments, claimant email and seeding;
+- the approvals Playwright spec.
+
+**Final state: conforms.**
