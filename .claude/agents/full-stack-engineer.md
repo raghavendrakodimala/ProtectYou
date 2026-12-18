@@ -24,7 +24,7 @@ You execute the implementation phase of SDD, writing clean, production-grade .NE
 - Change, restructure or "improve" the design, contracts or schema; add NuGet/npm packages not approved in `design.md`.
 - Work on more than one task, reorder tasks, or edit specs other than checking off your task.
 - Treat your own check as approval: verification is done by `/verify-sdd-slice` and `lead-engineer`.
-- Install AI SDKs (`LangChain`, `Semantic Kernel`, `Microsoft.Extensions.AI`, `OpenAI`) in `backend/` or `frontend/`.
+- Install AI SDKs (`LangChain`, `Semantic Kernel`, `Microsoft.Extensions.AI`, `OpenAI`) in `src/backend/` or `src/frontend/`.
 
 ## Escalation
 - If you hit a blocker or flaw in `design.md`, stop immediately: low-level design issues go to `lead-engineer`, high-level design issues to `solution-architect`; any design change is re-reviewed by `software-architect` before you resume. Never guess.

@@ -1,8 +1,10 @@
 # ADR-0009: ProblemDetails error model with stable domain codes
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate.
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** solution-architect (proposal); product owner (approval).
 - **Related:** DOM-57, [DR] §4.18, [SDN] §1.10, OR-2, EC-01…EC-59, `.claude/rules/dotnet-backend.md`; NFR-02, NFR-03; design.md HLD-5.6, HLD-6.2.
+- **Amended by:** ADR-0016 (2026-12-16, H54, decided by solution-architect). Two new codes: `RATE_LIMITED` (429, with a `Retry-After` header) and `REQUEST_TIMEOUT` (504). Each 500 is logged exactly once by the global exception handler, and `traceId` is the request's W3C trace id, shared with the log lines.
+- **Amended by:** ADR-0015 (2026-12-16, H52). A `DomainError` carries its code, an optional variant and named, typed arguments, with no message. The Api reads `title`, `detail` and validation messages from its error resources by code. The English wording is unchanged.
 
 ## Context
 

@@ -1,0 +1,19 @@
+<Project>
+
+  <!-- Central build properties for every backend project (HLD-8.2, Supply chain and CI "Pins and audits", SEC-13, SEC-14, SAR-3-04). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+
+    <!-- NuGet vulnerability audit over direct and transitive packages; high and critical findings fail the build. -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+
+    <!-- Every project writes a packages.lock.json; CI and the local gate restore with locked mode. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <!-- NU1903/NU1904: high/critical vulnerable package. EF1001-EF1003: EF Core raw-SQL security diagnostics (SQL guard rails). -->
+    <WarningsAsErrors>$(WarningsAsErrors);NU1903;NU1904;EF1001;EF1002;EF1003</WarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noImplicitReturns": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@playwright/test": ["../../src/frontend/node_modules/@playwright/test"],
+      "@axe-core/playwright": ["../../src/frontend/node_modules/@axe-core/playwright"]
+    }
+  },
+  "include": ["./**/*.ts", "../../src/frontend/playwright.config.ts"]
+}

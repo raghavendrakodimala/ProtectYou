@@ -1,6 +1,6 @@
 # ADR-0006: Needs-attention flags computed on read
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate.
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** solution-architect (proposal); product owner (approval).
 - **Related:** DOM-36, DOM-37, DOM-101, DOM-102 (Stretch 4), R16, H35, H45; NFR-04, NFR-12a, NFR-14; [SDN] §6.4; design.md HLD-6.8.
 

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="ProtectYou.Domain/ProtectYou.Domain.csproj" />
+    <Project Path="ProtectYou.Application/ProtectYou.Application.csproj" />
+    <Project Path="ProtectYou.Infrastructure/ProtectYou.Infrastructure.csproj" />
+    <Project Path="ProtectYou.Api/ProtectYou.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="../../tests/backend/ProtectYou.Domain.Tests/ProtectYou.Domain.Tests.csproj" />
+    <Project Path="../../tests/backend/ProtectYou.Api.IntegrationTests/ProtectYou.Api.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

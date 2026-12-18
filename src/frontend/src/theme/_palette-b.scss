@@ -1,0 +1,89 @@
+// Palette B "Indigo Ledger" (ui-spec §8.6, chosen by the product owner, OQ-UI-15). Light scheme only:
+// dark mode is not in the MVP (OQ-UI-18). Values are copied verbatim from ui-spec §8.6.2 and §8.6.3;
+// their contrast is computed in ui-spec §8.7. Components read these only as CSS custom properties
+// (`var(--mat-sys-…)`, `var(--py-…)`), never by `@use` of this file (tasks.md, TA-H19).
+
+@use "sass:map";
+
+// Angular Material 3 system colour roles (ui-spec §8.6.2, column "B Indigo Ledger"). Passed to
+// `mat.theme()` as overrides, so each one is emitted as `--mat-sys-<role>`.
+$system-colors: (
+  primary: #4338A8,
+  on-primary: #FFFFFF,
+  primary-container: #E3DFFF,
+  on-primary-container: #140067,
+  secondary: #006A60,
+  on-secondary: #FFFFFF,
+  secondary-container: #BDEDE5,
+  on-secondary-container: #00201C,
+  tertiary: #7C4E7E,
+  on-tertiary: #FFFFFF,
+  tertiary-container: #FFD6FB,
+  on-tertiary-container: #310936,
+  error: #B3261E,
+  on-error: #FFFFFF,
+  error-container: #F9DEDC,
+  on-error-container: #410E0B,
+  surface: #F8F8FC,
+  on-surface: #1A1B21,
+  on-surface-variant: #45464F,
+  surface-container-lowest: #FFFFFF,
+  surface-container-low: #F2F2F7,
+  surface-container: #ECECF2,
+  surface-container-high: #E6E6EC,
+  surface-container-highest: #E0E0E7,
+  outline: #75767F,
+  outline-variant: #C5C6D0,
+  inverse-surface: #2F3036,
+  inverse-on-surface: #F1F0F7,
+  inverse-primary: #C4C0FF,
+  scrim: #000000,
+);
+
+// App-level tokens for the few places Material has no role (ui-spec §8.6.2, column B).
+$app-colors: (
+  top-bar: #2A2275,
+  on-top-bar: #FFFFFF,
+  on-top-bar-variant: #DAD6FF,
+  brand-mark: #7FE0D2,
+  chart-bar: #4338A8,
+  row-highlight: #ECEAFF,
+);
+
+// Shared semantic colours, identical in palettes A, B and C (ui-spec §8.6.3).
+// Each tone: main (text, icon, border), container (fill), on-container (text on the fill).
+$semantic-colors: (
+  success: (main: #1B6E35, container: #C8F0D0, on-container: #00391A),
+  warning: (main: #8A5100, container: #FFDDB4, on-container: #2C1600),
+  error: (main: #B3261E, container: #F9DEDC, on-container: #410E0B),
+  info: (main: #0B5CAD, container: #D6E3FF, on-container: #001B3E),
+);
+
+// Status chip tones, identical in palettes A, B and C (ui-spec §8.6.3, §8.1).
+$status-tones: (
+  "neutral": (fill: #EEF0F1, border: #6B7075, ink: #2A2E32),
+  "blue": (fill: #DCE8FA, border: #2F62B0, ink: #0D2D5C),
+  "purple": (fill: #EEE3FA, border: #7A4BB0, ink: #3A1666),
+  "green": (fill: #D9F0DF, border: #2E7D46, ink: #0F3D1F),
+  "dark": (fill: #E3E5E8, border: #4A4F55, ink: #1F2327),
+  "red": (fill: #FBE1DE, border: #B3261E, ink: #5C130E),
+);
+
+// Emits the `--py-*` colour custom properties on the current selector:
+// `--py-<app token>`, `--py-<semantic>` / `--py-<semantic>-container` / `--py-<semantic>-on-container`,
+// and `--py-status-<tone>-fill` / `-border` / `-ink`.
+@mixin app-tokens {
+  @each $name, $value in $app-colors {
+    --py-#{$name}: #{$value};
+  }
+  @each $name, $tone in $semantic-colors {
+    --py-#{$name}: #{map.get($tone, main)};
+    --py-#{$name}-container: #{map.get($tone, container)};
+    --py-#{$name}-on-container: #{map.get($tone, on-container)};
+  }
+  @each $name, $tone in $status-tones {
+    --py-status-#{$name}-fill: #{map.get($tone, fill)};
+    --py-status-#{$name}-border: #{map.get($tone, border)};
+    --py-status-#{$name}-ink: #{map.get($tone, ink)};
+  }
+}

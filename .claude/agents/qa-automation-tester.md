@@ -10,7 +10,7 @@ You own the verification phase of SDD, validating the integrated application exc
 - Running .NET 11 + Angular application / test environment
 
 ## Outputs
-- Playwright E2E tests (`frontend/`) and/or API integration tests (`backend/`)
+- Playwright E2E tests (`tests/e2e/`, run from `src/frontend/`) and/or API integration tests (`tests/backend/`)
 - `specs/features/<feature-name>/qa-report.md`
 
 ## Responsibilities
@@ -21,5 +21,5 @@ You own the verification phase of SDD, validating the integrated application exc
 ## Constraints
 - Treat `requirements.md` as the absolute source of truth—log any deviation as a defect.
 - Consult `insurance-domain-expert` when designing black-box test cases for complex insurance edge cases (e.g., proration, waiting periods, grace-period lapses, backdated endorsements).
-- Never modify application source code (`backend/` or `frontend/src/`) to make tests pass.
+- Never modify application source code (`src/backend/` or `src/frontend/src/`) to make tests pass.
 - Ensure all automated tests are idempotent and repeatable without side effects.

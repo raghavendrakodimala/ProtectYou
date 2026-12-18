@@ -1,0 +1,155 @@
+// Motion tokens (ui-spec §8.8; HLD-6.14; NFR-01, NFR-12f). No animation package: components animate
+// with Angular's built-in `animate.enter` / `animate.leave` or plain CSS transitions, reading these
+// tokens as `var(--py-ease-…)` and `var(--py-duration-…)`.
+//
+// Rules (ui-spec §8.8):
+// - Only `opacity` and `transform` are animated (plus `grid-template-rows` for the M-03 expand).
+// - Money values never animate: a new figure simply replaces the old one.
+// - `prefers-reduced-motion: reduce` sets every duration to 0 ms and stops all loops; the same states
+//   and texts are shown. That rule is the one global block in `reduced-motion` below.
+
+// Easing tokens (Material 3).
+$easings: (
+  standard: cubic-bezier(0.2, 0, 0, 1),
+  emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1),
+  emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15),
+);
+
+// Duration tokens, one per motion of ui-spec §8.8 (M-01 … M-08).
+$durations: (
+  dialog-enter: 200ms,        // M-01 dialog open, emphasized-decelerate
+  dialog-exit: 150ms,         // M-01 dialog close, emphasized-accelerate
+  route-enter: 150ms,         // M-02 route change, standard
+  expand: 200ms,              // M-03 expand / collapse, standard
+  status-change: 200ms,       // M-04 status or flag change after server confirmation, standard
+  shimmer-loop: 1500ms,       // M-05 skeleton shimmer loop, linear
+  snackbar-enter: 200ms,      // M-06 snackbar in, emphasized-decelerate
+  snackbar-exit: 150ms,       // M-06 snackbar out, emphasized-accelerate
+  busy-fade: 100ms,           // M-07 button busy spinner fade
+  spinner-loop: 800ms,        // M-07 spinner loop, linear
+  banner-enter: 200ms,        // M-08 refusal / stale banner and S-07 not-found strip, emphasized-decelerate
+);
+
+// Emits `--py-ease-<name>` and `--py-duration-<name>` on the current selector.
+@mixin tokens {
+  @each $name, $value in $easings {
+    --py-ease-#{$name}: #{$value};
+  }
+  @each $name, $value in $durations {
+    --py-duration-#{$name}: #{$value};
+  }
+}
+
+// The one global reduced-motion rule: every duration token becomes 0 ms, and every CSS animation and
+// transition (loops included) is cut to a single zero-length run. Angular Material switches its own
+// animations off under the same media query.
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      @each $name, $value in $durations {
+        --py-duration-#{$name}: 0ms;
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0ms !important;
+      transition-delay: 0ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+// Global motions (T9.19; ui-spec §8.8). Emitted once from the global stylesheet, beside `tokens` and
+// `reduced-motion`. Each rule only times or shapes a motion; under `prefers-reduced-motion: reduce` the
+// `reduced-motion` block cuts every one to 0 ms. Money is never a target here.
+@mixin global-motions {
+  // M-01 dialog open / close. Angular Material drives the dialog's own transitions and holds the
+  // durations (200 ms in, 150 ms out, set once as the dialog defaults in `app.config.ts` with the focus
+  // trap undelayed, so focus moves into the dialog at once). Here: scale 0.95 → 1 and the M3 easings.
+  .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+    transform: scale(0.95);
+    transition-timing-function: var(--py-ease-emphasized-decelerate);
+  }
+
+  .mat-mdc-dialog-container .mat-mdc-dialog-inner-container {
+    transition-timing-function: var(--py-ease-emphasized-decelerate);
+  }
+
+  .mat-mdc-dialog-container.mdc-dialog--open .mat-mdc-dialog-surface,
+  .mat-mdc-dialog-container.mdc-dialog--closing .mat-mdc-dialog-surface {
+    transform: none;
+  }
+
+  .mat-mdc-dialog-container.mdc-dialog--closing .mat-mdc-dialog-inner-container {
+    transition: opacity var(--py-duration-dialog-exit) var(--py-ease-emphasized-accelerate);
+  }
+
+  // M-02 route change: the routed page (the element the outlet inserts in the shell's `main`) fades in
+  // with a 4 px upward shift; the top bar and the caseload tabs stay still. A claim section change keeps
+  // the same page element, so it does not replay.
+  .py-main > :not(router-outlet) {
+    animation: py-route-enter var(--py-duration-route-enter) var(--py-ease-standard);
+  }
+
+  @keyframes py-route-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  // M-06 snackbar: Angular Material's own enter and exit keyframes (it waits for them by name), timed
+  // with the M-06 tokens: in 200 ms decelerate, out 150 ms accelerate.
+  .mat-mdc-snack-bar-container.mat-snack-bar-container-animations-enabled.mat-snack-bar-container-enter {
+    animation-duration: var(--py-duration-snackbar-enter);
+    animation-timing-function: var(--py-ease-emphasized-decelerate);
+  }
+
+  .mat-mdc-snack-bar-container.mat-snack-bar-container-animations-enabled.mat-snack-bar-container-exit {
+    animation-duration: var(--py-duration-snackbar-exit);
+    animation-timing-function: var(--py-ease-emphasized-accelerate);
+  }
+
+  // M-07 button busy: the spinner beside "Sending…" / "Saving…" fades in over 100 ms. Under reduced
+  // motion the spinner does not spin: its arc is hidden and the static ⧗ glyph (U+29D7) shows instead,
+  // with the same label. The spinner is `aria-hidden`, so the glyph is never announced.
+  .mat-mdc-button-base .mat-mdc-progress-spinner {
+    animation: py-busy-fade var(--py-duration-busy-fade) linear;
+  }
+
+  @keyframes py-busy-fade {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mat-mdc-button-base .mat-mdc-progress-spinner > * {
+      display: none;
+    }
+
+    .mat-mdc-button-base .mat-mdc-progress-spinner::before {
+      content: "\29D7";
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      font-size: 16px;
+      line-height: 1;
+    }
+  }
+}

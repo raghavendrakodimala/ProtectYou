@@ -1,7 +1,7 @@
 # Claims Workbench: Software Requirements Specification
 
-> **Status:** Revision 2.1, **APPROVED by the product owner at the Phase 1 gate (2026-12-15)**; 2.1 applies product owner decisions taken in Phase 2: H46 (dashboard period scope, FR-133, AC-65.1, AC-65.15); H47 (reopen reasons listed with total), H48 (period = reported date) H49 (up to 3 documents per repairer message) H51 (warning when excess is due but not deducted; AC-30.3) and H50 (re-approval of a reopened claim with Indemnity paid needs nothing outstanding; FR-27, FR-100, AC-18.5, EC-06) refine DOM-93/DOM-97 and the document limits; the domain rules govern where this text is silent. Author: `business-analyst`. Revised after the insurance SME's Phase 1 review: corrections C1–C9 applied, coverage gaps closed, every open question resolved (OQ-03 by H44, OQ-11 by H45), stories merged and renumbered (old-to-new map at the end of the Traceability Matrix).
-> **Binding business input:** `specs/00-domain-rules.md` (DOM-01…DOM-107, H1–H51). If this document and the domain rules disagree, the domain rules win and this document is corrected.
+> **Status:** Revision 2.2, **APPROVED by the product owner (2026-12-16, H52 rewording of FR-125, NFR-15, VN-01)**. Previous baseline: revision 2.1, **APPROVED by the product owner at the Phase 1 gate (2026-12-15)**; 2.1 applies product owner decisions taken in Phase 2: H46 (dashboard period scope, FR-133, AC-65.1, AC-65.15); H47 (reopen reasons listed with total), H48 (period = reported date) H49 (up to 3 documents per repairer message) H51 (warning when excess is due but not deducted; AC-30.3) and H50 (re-approval of a reopened claim with Indemnity paid needs nothing outstanding; FR-27, FR-100, AC-18.5, EC-06) refine DOM-93/DOM-97 and the document limits; the domain rules govern where this text is silent. 2.2 (2026-12-16) applies product owner decision H52 ([SDN] §2, no hard-coded user-displayed text) and its ruling on business-default labels: FR-125, NFR-15 and VN-01 now say that business-default codes and values are held in one settings place and their display text in one set of resource files per language (English now); no other meaning, refusal wording or scope changed. Author: `business-analyst`. Revised after the insurance SME's Phase 1 review: corrections C1–C9 applied, coverage gaps closed, every open question resolved (OQ-03 by H44, OQ-11 by H45), stories merged and renumbered (old-to-new map at the end of the Traceability Matrix).
+> **Binding business input:** `specs/00-domain-rules.md` (DOM-01…DOM-107, H1–H52; H52 is a technical decision recorded in `specs/00-system-design-notes.md` §2). If this document and the domain rules disagree, the domain rules win and this document is corrected.
 > **Phase:** This document says **what** the workbench must do. It does not design it: no screens, endpoints, tables or components. That is Phase 2 (`design.md`, `ui-spec.md`).
 
 ---
@@ -49,7 +49,7 @@ All business terms (claim, reserve, reserve floor, outstanding, available to pay
 | Ref | Document | Role |
 |---|---|---|
 | [DR] | `specs/00-domain-rules.md` | Only source of business rules, decisions, scope labels, defaults, refusals and demo scenarios. |
-| [SDN] | `specs/00-system-design-notes.md` | Technical and process constraints; used here only for non-functional requirements and constraints. |
+| [SDN] | `specs/00-system-design-notes.md` | Technical and process constraints; used here for non-functional requirements, constraints, and technical decisions that requirements cite (H52). |
 | [BRIEF] | Customer brief from the hiring panel (extract in [DR] Appendix A and [SDN] §3) | Origin of the problem. |
 | [SDD] | `.claude/rules/sdd-workflow.md` | Spec-driven development guardrails. |
 
@@ -389,7 +389,7 @@ Each requirement starts "The system shall". Trace gives the domain source.
 | FR-122 | show dates unambiguously (for example `14 Dec 2026`), never shift calendar dates (loss, cover) by time of day or user location, and show times of day the same way for every market with their label. | DOM-14, DOM-101 |
 | FR-123 | show "today" as one labelled reference date for the whole business, the UTC calendar date, with a label saying so; count the 48-hour and 2-day thresholds in clock hours, weekends included. | DOM-101, [SDN] DOM-101, A7 (resolved) |
 | FR-124 | give each claim a unique number `{market}-{MOT|PRP}-{6-digit sequence}` (for example `IN-MOT-000123`). | [DR] §4.13, DOM-99 |
-| FR-125 | hold the business defaults of [DR] §5 (including India regulatory settlement days = 30, held as a value only and not enforced) so they can change without changing a rule. | [DR] §5, H20, DOM-103 |
+| FR-125 | hold the business defaults of [DR] §5 (including India regulatory settlement days = 30, held as a value only and not enforced) so they can change without changing a rule: their codes and values in one settings place, and their display text (such as decline reason labels, document type labels and each market's complaints body line) in one set of resource files per language (English now). | [DR] §5, H20, DOM-103, [SDN] H52 |
 
 ### E17 Personal data
 
@@ -637,7 +637,7 @@ Invariants that no user asks for directly but the system must always hold. Each 
 | Personal data never appears in audit summaries or operational records. | FR-112, FR-128, NFR-10 | DOM-45 | AC-56.6, AC-56.7 |
 | Payment requests made at the same moment never together exceed available to pay. | FR-61, NFR-05 | DOM-50 | AC-37.4 |
 | Every claim past `Lodged` has exactly one assignee; a closed claim keeps its last assignee. | FR-40, FR-33 | DOM-35, DOM-37 | AC-28.3, AC-06.2 |
-| Business defaults are held as values that change without changing a rule; India settlement days are held, not enforced. | FR-125, NFR-15 | [DR] §5, H20, DOM-103 | VN-01, VN-02, VN-03 |
+| Business defaults are held as values that change without changing a rule; India settlement days are held, not enforced. | FR-125, NFR-15 | [DR] §5, H20, DOM-103, [SDN] H52 | VN-01, VN-02, VN-03 |
 | Demo dates are relative to now and the demo can be reset. | FR-130, FR-131, NFR-19 | DOM-59 | VN-04, VN-05 |
 
 ---
@@ -1139,7 +1139,7 @@ Background for US-66 and US-67: the GBP threshold is GBP 5,000.00, and reserves 
 
 Test mechanics for system constraints. They are checked by QA but are not business acceptance criteria.
 
-- **VN-01** (FR-125, NFR-15) **Given** the business defaults of [DR] §5 **When** they are reviewed **Then** each value (pick-up 48 h, payment-needs-action 48 h, reason 10–1000, message and note 1–4000, decline reasons with the IN exclusion, complaints body per market, document limits, notification triggers, IN settlement days 30, IN surveyor threshold INR 50,000) is held in one place, labelled as a business default.
+- **VN-01** (FR-125, NFR-15) **Given** the business defaults of [DR] §5 **When** they are reviewed **Then** each value (pick-up 48 h, payment-needs-action 48 h, reason 10–1000, message and note 1–4000, decline reasons with the IN exclusion, complaints body per market, document limits, notification triggers, IN settlement days 30, IN surveyor threshold INR 50,000) is held in one settings place, labelled as a business default, and the display text of these defaults (decline reason labels, document type labels, the complaints body line per market) is held in one set of resource files per language (English now).
 - **VN-02** (FR-125, NFR-15) **Given** the pick-up threshold is changed from 48 to 24 hours in a test setup **When** a `Lodged` claim reported 25 hours ago is shown **Then** "pick-up overdue" is active, with no other change to the workbench.
 - **VN-03** (FR-125, DOM-103) **Given** IN settlement days = 30 **When** any IN claim is handled in the MVP **Then** no action is blocked or flagged because of it.
 - **VN-04** (FR-130, NFR-19) **Given** the demo is started on any date **When** the seeded flag claims are shown **Then** each still shows its intended flag (for example the stale Requested payment was requested 3 days before now).
@@ -1245,7 +1245,7 @@ Test mechanics for system constraints. They are checked by QA but are not busine
 | NFR-12l | Cold start (report only) | First answered API request ≤ 5 s after the process starts, including database connection and startup checks; recorded in the README. | H45, [SDN] §6.2 |
 | NFR-13 | Time | Calendar dates (loss, cover, follow-up) are date-only and never shifted; times of day are shown with their label; the business "today" is the labelled UTC calendar date; reported date and time is held for every claim; hour thresholds count elapsed clock hours, weekends included. | DOM-18, DOM-101, [SDN] DOM-101, A7 (resolved) |
 | NFR-14 | Testability | Flags, deadlines and "today" shall be verifiable against a fixed reference date and time. | [SDN] DOM-36 |
-| NFR-15 | Configurability | Business defaults ([DR] §5) shall be held in one place, labelled as SME defaults, changeable without changing rules; adding a market or a currency with 0 or 3 decimals shall need no rule change. | H20, DOM-16, [DR] §4.9 |
+| NFR-15 | Configurability | Business defaults ([DR] §5) shall have their codes and values held in one settings place, labelled as SME defaults, changeable without changing rules, and their display text held in one set of resource files per language (English now); adding a market or a currency with 0 or 3 decimals shall need no rule change. | H20, DOM-16, [DR] §4.9, [SDN] H52 |
 | NFR-16 | Local run | The workbench shall start on one machine from documented steps with no cloud services and no deployment pipeline; the README covers how to run, key design decisions, known gaps and next steps, and declares actual build time, total elapsed time and why the time budget was exceeded. | B7, B13, B22, H31 |
 | NFR-17 | Technology | .NET 11 backend and Angular frontend; no AI SDKs (LangChain, Semantic Kernel, Microsoft.Extensions.AI, OpenAI) in the application. | CLAUDE.md, [SDD] |
 | NFR-18 | Language, browsers and screen | English only for UI and letters (declared limitation). Current and previous major versions of desktop Chrome and Edge supported and tested; current Firefox best effort (smoke-tested only if time allows); Safari, mobile and tablet not supported (declared limitation). Designed for 1280×720 or larger at 100% zoom; content still reflows at 400% zoom (NFR-01), and wide data tables may scroll sideways. | [DR] §6, H45, [SDN] §6.2 |

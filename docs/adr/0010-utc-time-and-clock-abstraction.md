@@ -1,6 +1,6 @@
 # ADR-0010: UTC time, date-only calendar dates and a clock abstraction
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate.
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** solution-architect (proposal); product owner (approval).
 - **Related:** DOM-18, DOM-20, DOM-36, DOM-101, OR-6, R15, A7; NFR-13, NFR-14; design.md HLD-6.5.
 

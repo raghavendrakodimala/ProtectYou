@@ -1,0 +1,127 @@
+# Continuous integration (ADR-0014; design.md HLD-4 "Continuous integration" and Security "Supply chain and CI").
+# A check, not a deployment: it builds, tests and audits, and publishes nothing.
+# Not run here: Playwright E2E (the CSP check included) and performance runs; they stay local (ADR-0014 point 4).
+# The passwords below are throwaway values that protect only the ephemeral service container.
+# Never reuse them for the local protectyou role (SEC-18, ADR-0014 point 6).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:18@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1 # postgres:18 image index, 2026-12-16
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_PASSWORD: ci-throwaway-postgres
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Workbench: Host=localhost;Port=5432;Database=protectyou_test;Username=protectyou;Password=ci-throwaway-protectyou
+      Demo__Password: demo
+
+    steps:
+      # 1
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # 1a (T0.12) the index must hold no CRLF or mixed text files
+      - name: Line endings
+        run: if git ls-files --eol | grep -E '^i/(crlf|mixed)'; then exit 1; fi
+
+      # 2
+      - name: Set up .NET (SDK from global.json)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # 3
+      - name: Set up Node 26 (npm cache)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+
+      # 4
+      - name: Create the protectyou role and the protectyou_test database
+        env:
+          PGPASSWORD: ci-throwaway-postgres
+        run: |
+          psql -v ON_ERROR_STOP=1 -h localhost -p 5432 -U postgres -d postgres -c "CREATE ROLE protectyou LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD 'ci-throwaway-protectyou'"
+          psql -v ON_ERROR_STOP=1 -h localhost -p 5432 -U postgres -d postgres -c "CREATE DATABASE protectyou_test OWNER protectyou"
+
+      # 5
+      - name: Restore tools and packages (locked mode)
+        run: |
+          dotnet tool restore
+          dotnet restore src/backend/ProtectYou.slnx --locked-mode
+
+      # 6
+      - name: Build (Release)
+        run: dotnet build src/backend/ProtectYou.slnx -c Release --no-restore -warnaserror
+
+      # 7
+      - name: Domain, architecture and API integration tests (performance excluded)
+        env:
+          Documents__RootPath: ${{ runner.temp }}/protectyou-documents
+        run: |
+          dotnet test tests/backend/ProtectYou.Domain.Tests -c Release --no-build --filter "Category!=Performance"
+          dotnet test tests/backend/ProtectYou.Api.IntegrationTests -c Release --no-build --filter "Category!=Performance"
+
+      # 8
+      - name: Install front-end packages
+        working-directory: src/frontend
+        run: npm ci
+
+      # 9
+      - name: Front-end build
+        working-directory: src/frontend
+        run: npx ng build
+
+      # 10
+      - name: Front-end unit tests
+        working-directory: src/frontend
+        run: npx ng test --watch=false
+
+      # 11
+      - name: Front-end checks
+        run: |
+          node src/frontend/scripts/check-no-raw-html.mjs
+          node src/frontend/scripts/check-no-literal-text.mjs
+          node src/frontend/scripts/check-message-keys.mjs
+          node src/frontend/scripts/check-api-models.mjs
+
+      # 12 (the vulnerable-package check gates on its output, never on its exit code)
+      - name: Vulnerability audits
+        run: |
+          vulnerable="$(dotnet list src/backend/ProtectYou.slnx package --vulnerable --include-transitive)"
+          echo "$vulnerable"
+          if echo "$vulnerable" | grep -q 'has the following vulnerable packages'; then
+            echo "::error::vulnerable NuGet packages"
+            exit 1
+          fi
+          npm audit --prefix src/frontend --omit=dev --audit-level=high
+
+      # 13
+      - name: AI-SDK deny-list and raw-SQL guard
+        run: |
+          node scripts/check-deny-list.mjs
+          grep -rnE --include='*.cs' '(FromSqlRaw|ExecuteSqlRaw|SqlQueryRaw)\(\s*\$"' src/backend tests/backend && exit 1 || true

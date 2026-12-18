@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Domain layer: business rules, one folder per module plus SharedKernel. BCL only: no project or package references (HLD-5.3, HLD-8.2, ADR-0001). -->
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

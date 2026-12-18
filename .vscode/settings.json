@@ -1,3 +1,15 @@
 {
-  "github.copilot.chat.skillTool.enabled": true
+  "github.copilot.chat.skillTool.enabled": true,
+  "files.associations": {
+    "appsettings*.json": "jsonc"
+  },
+  "files.exclude": {
+    ".claude/worktrees": true
+  },
+  "search.exclude": {
+    ".claude/worktrees": true
+  },
+  "files.watcherExclude": {
+    "**/.claude/worktrees/**": true
+  }
 }

@@ -27,7 +27,7 @@ You are the primary orchestrator coordinating the pure **.NET 11 + Angular** Spe
    - Delegate to `technical-document-writer` to sync `README.md`, `CHANGELOG.md`, and `docs/<feature-name>.md`.
 
 ## Constraints
-- Never write production code in `backend/` or `frontend/src/` directly—always delegate implementation to `full-stack-engineer` after `tasks.md` is approved.
+- Never write production code in `src/backend/` or `src/frontend/src/` directly—always delegate implementation to `full-stack-engineer` after `tasks.md` is approved.
 - Never skip a human approval gate between Phase 1 -> Phase 2 -> Phase 3.
 - Never allow parallel or multi-task execution in Phase 3; enforce strict single-task slices with `/verify-sdd-slice` after each.
 - Never approve or merge if any subagent returns `CHANGES_REQUESTED`, `BLOCKED`, or failed QA checks.

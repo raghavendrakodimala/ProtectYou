@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Letter templates (LLD-2.9 "English templates", LLD-2.11 "Resource families and files", Letter templates row; H52,
+  HLD-6.15, LD-23, LD-24). Neutral resources = English (NeutralLanguage en). Read only by ResxLetterRenderer, always in
+  the default language. Keys: <TemplateKey>.<Part>, one Subject and one Body for every LetterTemplates.Catalogue entry
+  (Domain/Communications). English of record: LLD-2.9, verbatim, plain text, line feed line breaks; confirmed by the
+  insurance-domain-expert on 2026-12-16 (OQ-R7-4). Placeholders: the argument names of the catalogue entry (T-PH).
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Approved.Subject" xml:space="preserve">
+    <value>Your claim {claimNumber} has been approved</value>
+    <comment>Approved letter subject (LLD-2.9, FR-86(a), FR-88).</comment>
+  </data>
+  <data name="Approved.Body" xml:space="preserve">
+    <value>Dear {recipientName},
+
+We have approved your claim {claimNumber}.
+
+Your policy excess is {policyExcess}. We take it off the first payment or payments we make for the loss, until the full excess has been taken. If we pay a repairer directly, the repairer will ask you to pay the excess.
+
+ProtectYou Claims</value>
+    <comment>Approved letter body (LLD-2.9, DOM-88, DOM-77, H36): states the excess rule, promises no payment.</comment>
+  </data>
+  <data name="Declined.Subject" xml:space="preserve">
+    <value>Decision on your claim {claimNumber}</value>
+    <comment>Declined letter subject (LLD-2.9, FR-86(b), FR-89).</comment>
+  </data>
+  <data name="Declined.Body" xml:space="preserve">
+    <value>Dear {recipientName},
+
+We are sorry to tell you that we have declined your claim {claimNumber}.
+
+Reason: {declineReason}
+
+{customerExplanation}
+
+{complaintsBodyLine}</value>
+    <comment>Declined letter body (LLD-2.9, AC-49.4, H39): the market's complaints-body line last, no sign-off.</comment>
+  </data>
+  <data name="PaymentAdviceClaimant.Subject" xml:space="preserve">
+    <value>Payment on your claim {claimNumber}</value>
+    <comment>Claimant payment advice subject (LLD-2.9, FR-86(c), FR-90).</comment>
+  </data>
+  <data name="PaymentAdviceClaimant.Body" xml:space="preserve">
+    <value>Dear {recipientName},
+
+We have made a payment on your claim {claimNumber}, reference {reference}.
+
+Payment amount before excess: {gross}
+Policy excess taken off: {excessApplied}
+Amount paid to you: {net}
+
+ProtectYou Claims</value>
+    <comment>Claimant payment advice body (LLD-2.9, FR-90).</comment>
+  </data>
+  <data name="PaymentAdviceRepairer.Subject" xml:space="preserve">
+    <value>Payment for claim {claimNumber}</value>
+    <comment>Repairer payment advice subject (LLD-2.9, FR-90, US-50).</comment>
+  </data>
+  <data name="PaymentAdviceRepairer.Body" xml:space="preserve">
+    <value>Dear {recipientName},
+
+We have made a payment to you for claim {claimNumber}, reference {reference}.
+
+Invoice amount: {gross}
+Amount paid by us: {net}
+Balance to collect from the policyholder (policy excess): {excessApplied}
+
+ProtectYou Claims</value>
+    <comment>Repairer payment advice body (LLD-2.9, FR-90, US-50): identifies the claim by claim number only.</comment>
+  </data>
+</root>

@@ -1,7 +1,9 @@
 ---
 paths:
-  - "backend/**/*.cs"
-  - "backend/**/*.csproj"
+  - "src/backend/**/*.cs"
+  - "tests/backend/**/*.cs"
+  - "src/backend/**/*.csproj"
+  - "tests/backend/**/*.csproj"
 ---
 # .NET 11 Backend Standards
 - Target `net11.0` with nullable reference types enabled (`<Nullable>enable</Nullable>`).

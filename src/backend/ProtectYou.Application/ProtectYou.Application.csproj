@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Application layer: use cases, ports and query contracts. BCL only; references Domain only (HLD-5.3, HLD-8.2, ADR-0001). -->
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ProtectYou.Domain\ProtectYou.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

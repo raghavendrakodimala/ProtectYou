@@ -8,16 +8,16 @@ allowed-tools: Bash, Read, Grep, Glob
 
 Execute the following verification pipeline in order and report a concise PASS/FAIL summary per step. Skip a step only when the files it needs do not exist yet (early skeleton tasks), and say so in the summary. Commands mirror the "Checks" list in `design.md` (Security, "Supply chain and CI") and the CI workflow, so the local gate and CI agree.
 
-1. **Locked restore:** `dotnet restore backend/ --locked-mode` and `npm ci --prefix frontend`. Any lock-file drift fails.
-2. **Backend Build & Tests:** `dotnet build backend/ -warnaserror` then `dotnet test backend/` with `ASPNETCORE_ENVIRONMENT=Development`. Capture compiler warnings and failed xUnit tests. The performance test category is excluded unless the task asks for it.
-3. **Frontend Production Build & Unit Tests:** `npm run build --prefix frontend` (strict TypeScript and Angular template compilation, bundle budgets) and the frontend unit tests (`npm test --prefix frontend`).
-4. **E2E Verification (if applicable):** `npx playwright test` from `frontend/` for the active feature spec. Playwright runs locally only, not in CI.
+1. **Locked restore:** `dotnet restore src/backend/ --locked-mode` and `npm ci --prefix src/frontend`. Any lock-file drift fails.
+2. **Backend Build & Tests:** `dotnet build src/backend/ -warnaserror` then `dotnet test src/backend/` with `ASPNETCORE_ENVIRONMENT=Development`. Capture compiler warnings and failed xUnit tests. The performance test category is excluded unless the task asks for it.
+3. **Frontend Production Build & Unit Tests:** `npm run build --prefix src/frontend` (strict TypeScript and Angular template compilation, bundle budgets) and the frontend unit tests (`npm test --prefix src/frontend`).
+4. **E2E Verification (if applicable):** `npx playwright test` from `src/frontend/` (specs live in `tests/e2e/`) for the active feature spec. Playwright runs locally only, not in CI.
 5. **Supply chain and safety checks (design.md SEC-07, SEC-13, SEC-14, SEC-15):**
-   - `dotnet list backend/ package --vulnerable --include-transitive`: this exits 0 even when it finds problems, so check its output and fail on any vulnerable package listed.
-   - `npm audit --omit=dev --audit-level=high --prefix frontend`: gating.
+   - `dotnet list src/backend/ package --vulnerable --include-transitive`: this exits 0 even when it finds problems, so check its output and fail on any vulnerable package listed.
+   - `npm audit --omit=dev --audit-level=high --prefix src/frontend`: gating.
    - `node scripts/check-deny-list.mjs`: no AI SDK in any `.csproj`, `Directory.Packages.props` or `package.json`.
-   - Raw-SQL grep: fail on `FromSqlRaw(`, `ExecuteSqlRaw(` or `SqlQueryRaw(` followed by `$"` under `backend/`.
-   - `node frontend/scripts/check-no-raw-html.mjs`: no `innerHTML` or `bypassSecurityTrust*` in `frontend/src`.
-   - `node frontend/scripts/check-api-models.mjs`: the TypeScript models match the exported OpenAPI document.
+   - Raw-SQL grep: fail on `FromSqlRaw(`, `ExecuteSqlRaw(` or `SqlQueryRaw(` followed by `$"` under `src/backend/` or `tests/backend/`.
+   - `node src/frontend/scripts/check-no-raw-html.mjs`: no `innerHTML` or `bypassSecurityTrust*` in `src/frontend/src`.
+   - `node src/frontend/scripts/check-api-models.mjs`: the TypeScript models match the exported OpenAPI document.
 6. **Spec Drift Check:** Compare modified files (`git status --short`) against `specs/features/` to verify that every changed endpoint/DTO matches `design.md` and no unapproved dependencies were added to `.csproj`, `Directory.Packages.props` or `package.json`. Also check architecture conformance: new or changed classes sit in the layer `design.md` assigns (no infrastructure or framework code in the domain layer), and implemented state transitions and call flows match the design's state and sequence diagrams.
 7. **Task bookkeeping:** the task's own `**Proof:**` command from `tasks.md` passes, and only that task is checked off.

@@ -1,0 +1,28 @@
+# Line endings (T0.12; SEC-14, NFR-17). Text files are stored with LF in the repository.
+* text=auto eol=lf
+
+# Windows script files need CRLF to run.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# SVG is XML text; keep LF.
+*.svg text eol=lf
+
+# Binary files: never converted, never diffed as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.zip binary
+*.snk binary
+*.pfx binary

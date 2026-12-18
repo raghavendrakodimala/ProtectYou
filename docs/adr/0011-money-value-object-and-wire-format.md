@@ -1,6 +1,6 @@
 # ADR-0011: Money as a value object; decimal strings on the wire
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate.
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** solution-architect (proposal); product owner (approval).
 - **Related:** DOM-14…17, DOM-80, DOM-99, DOM-100, R5, R6, OR-5; NFR-08; design.md HLD-6.7.
 

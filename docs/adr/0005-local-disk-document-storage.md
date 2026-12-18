@@ -1,6 +1,6 @@
 # ADR-0005: Local disk document storage behind an interface
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate.
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** solution-architect (proposal); product owner (approval).
 - **Related:** H14, Q12, DOM-25…28, S9, S19, B11; NFR-07, NFR-12j, NFR-12k; design.md HLD-6.10.
 

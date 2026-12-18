@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Configured-code labels (LD-27; LLD-2.11 "Resource families and files", Reference labels row, and "Configured-code
+  labels"; H52, HLD-6.15, PO ruling). Neutral resources = English (NeutralLanguage en). Read through ReferenceLabels.
+  Keys: DeclineReason.<code>, DocumentType.<code>, Market.<code>.ComplaintsBody, ReferenceDateRule.<code>, with the codes
+  verbatim (case-sensitive) from BusinessDefaults. One entry for every code configured in the committed appsettings.json;
+  ReferenceLabelsValidator refuses start-up when a configured code has no default-language entry.
+  English of record: LLD-2.9 (decline-reason labels and complaints-body lines confirmed OQ-R7-4; document-type labels
+  are the DOM-25 names; ReferenceDateRule.Utc from [SDN] section 2, DOM-101, FR-123). No placeholders.
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="DeclineReason.NotCovered" xml:space="preserve">
+    <value>Not covered by your policy</value>
+    <comment>Decline-reason label (LLD-2.9, OQ-R7-4). E03 DeclineReasonDto.Label; Declined letter {declineReason}.</comment>
+  </data>
+  <data name="DeclineReason.OutsidePolicyPeriod" xml:space="preserve">
+    <value>Loss outside the policy period</value>
+    <comment>Decline-reason label (LLD-2.9, OQ-R7-4). E03 DeclineReasonDto.Label; Declined letter {declineReason}.</comment>
+  </data>
+  <data name="DeclineReason.Excluded" xml:space="preserve">
+    <value>Excluded under your policy</value>
+    <comment>Decline-reason label (LLD-2.9, OQ-R7-4). E03 DeclineReasonDto.Label; Declined letter {declineReason}.</comment>
+  </data>
+  <data name="DeclineReason.BelowExcess" xml:space="preserve">
+    <value>Loss is within your policy excess</value>
+    <comment>Decline-reason label (LLD-2.9, OQ-R7-4). E03 DeclineReasonDto.Label; Declined letter {declineReason}.</comment>
+  </data>
+  <data name="DeclineReason.InformationNotProvided" xml:space="preserve">
+    <value>Information not provided</value>
+    <comment>Decline-reason label (LLD-2.9, OQ-R7-4). Configured for every market although IN excludes it (H42).</comment>
+  </data>
+  <data name="DeclineReason.Other" xml:space="preserve">
+    <value>Other reason</value>
+    <comment>Decline-reason label (LLD-2.9, OQ-R7-4). E03 DeclineReasonDto.Label; Declined letter {declineReason}.</comment>
+  </data>
+  <data name="DocumentType.Photo" xml:space="preserve">
+    <value>Photo</value>
+    <comment>Document-type label, DOM-25 name (LLD-2.9, TA-H16). E03 DocumentTypeDto.Label.</comment>
+  </data>
+  <data name="DocumentType.RepairEstimate" xml:space="preserve">
+    <value>Repair Estimate</value>
+    <comment>Document-type label, DOM-25 name (LLD-2.9, TA-H16). E03 DocumentTypeDto.Label.</comment>
+  </data>
+  <data name="DocumentType.Invoice" xml:space="preserve">
+    <value>Invoice</value>
+    <comment>Document-type label, DOM-25 name (LLD-2.9, TA-H16). E03 DocumentTypeDto.Label.</comment>
+  </data>
+  <data name="DocumentType.PoliceIncidentReport" xml:space="preserve">
+    <value>Police/Incident Report</value>
+    <comment>Document-type label, DOM-25 name (LLD-2.9, TA-H16). E03 DocumentTypeDto.Label.</comment>
+  </data>
+  <data name="DocumentType.ProofOfOwnership" xml:space="preserve">
+    <value>Proof of Ownership</value>
+    <comment>Document-type label, DOM-25 name (LLD-2.9, TA-H16). E03 DocumentTypeDto.Label.</comment>
+  </data>
+  <data name="DocumentType.Correspondence" xml:space="preserve">
+    <value>Correspondence</value>
+    <comment>Document-type label, DOM-25 name (LLD-2.9, TA-H16). E03 DocumentTypeDto.Label.</comment>
+  </data>
+  <data name="DocumentType.Other" xml:space="preserve">
+    <value>Other</value>
+    <comment>Document-type label, DOM-25 name (LLD-2.9, TA-H16). E03 DocumentTypeDto.Label.</comment>
+  </data>
+  <data name="Market.UK.ComplaintsBody" xml:space="preserve">
+    <value>If you are unhappy with our decision, you may be able to refer your complaint to the Financial Ombudsman Service.</value>
+    <comment>Complaints-body line (LLD-2.9, H39, OQ-R7-4). E03 MarketDto.ComplaintsBody; Declined letter {complaintsBodyLine}.</comment>
+  </data>
+  <data name="Market.IE.ComplaintsBody" xml:space="preserve">
+    <value>If you are unhappy with our decision, you may be able to refer your complaint to the Financial Services and Pensions Ombudsman.</value>
+    <comment>Complaints-body line (LLD-2.9, H39, OQ-R7-4). E03 MarketDto.ComplaintsBody; Declined letter {complaintsBodyLine}.</comment>
+  </data>
+  <data name="Market.FR.ComplaintsBody" xml:space="preserve">
+    <value>If you are unhappy with our decision, you may be able to refer your complaint to the Médiateur de l'Assurance.</value>
+    <comment>Complaints-body line (LLD-2.9, H39, OQ-R7-4). E03 MarketDto.ComplaintsBody; Declined letter {complaintsBodyLine}.</comment>
+  </data>
+  <data name="Market.AU.ComplaintsBody" xml:space="preserve">
+    <value>If you are unhappy with our decision, you may be able to refer your complaint to the Australian Financial Complaints Authority (AFCA).</value>
+    <comment>Complaints-body line (LLD-2.9, H39, OQ-R7-4). E03 MarketDto.ComplaintsBody; Declined letter {complaintsBodyLine}.</comment>
+  </data>
+  <data name="Market.US.ComplaintsBody" xml:space="preserve">
+    <value>If you are unhappy with our decision, you may be able to contact your state insurance department.</value>
+    <comment>Complaints-body line (LLD-2.9, H39, OQ-R7-4). E03 MarketDto.ComplaintsBody; Declined letter {complaintsBodyLine}.</comment>
+  </data>
+  <data name="Market.IN.ComplaintsBody" xml:space="preserve">
+    <value>If you are unhappy with our decision, you may be able to refer your complaint to the Insurance Ombudsman.</value>
+    <comment>Complaints-body line (LLD-2.9, H39, OQ-R7-4). E03 MarketDto.ComplaintsBody; Declined letter {complaintsBodyLine}.</comment>
+  </data>
+  <data name="ReferenceDateRule.Utc" xml:space="preserve">
+    <value>UTC calendar date</value>
+    <comment>Reference-date rule label (LLD-2.9, DOM-101, FR-123). Held and checked at start-up; shown on no MVP screen.</comment>
+  </data>
+</root>

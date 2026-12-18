@@ -1,8 +1,9 @@
 # ADR-0008: Simulated payments and letters; no external integrations
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate.
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** solution-architect (proposal); product owner (approval).
 - **Related:** H26, H28, DOM-32, DOM-56, DOM-70…78, S5, S8, S20, B7, B12; NFR-07; design.md HLD-2, HLD-6.9.
+- **Amended by:** ADR-0015 (2026-12-16, H52). Letter **content rules** (which letter and which facts) stay in the Domain, but the **wording** moves from code to Infrastructure `.resx` templates. The letter is rendered once at write time and stored as text, and a render failure counts as a compose failure (DOM-78).
 
 ## Context
 

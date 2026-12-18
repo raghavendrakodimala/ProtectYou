@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Start-up and operator texts (LLD-2.11 "Start-up and operator texts", H52, HLD-6.15, ADR-0015).
+  Neutral resources = English (NeutralLanguage en). Read through StartupText with the invariant culture, before DI exists.
+  Keys and argument names: StartupMessageKeys. Placeholders: {name}, filled by TemplateFormatter (single pass).
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Startup.EnvironmentRefused" xml:space="preserve">
+    <value>Start-up refused: the environment '{environment}' is not allowed. ProtectYou starts only as {allowedEnvironments}. Set ASPNETCORE_ENVIRONMENT explicitly (for example $env:ASPNETCORE_ENVIRONMENT='Development') and run with --no-launch-profile.</value>
+    <comment>EnvironmentGuard (Security step 1). Args: environment, allowedEnvironments.</comment>
+  </data>
+  <data name="Startup.ListSeparator" xml:space="preserve">
+    <value>, </value>
+    <comment>Separator between list items in start-up texts.</comment>
+  </data>
+  <data name="Startup.ListSeparator.Last" xml:space="preserve">
+    <value> or </value>
+    <comment>Separator before the last item of an alternatives list (JoinOr).</comment>
+  </data>
+  <data name="Startup.ConnectionStringMissing" xml:space="preserve">
+    <value>ConnectionStrings:Workbench is not set. Store it with dotnet user-secrets or the ConnectionStrings__Workbench environment variable; there is no built-in default.</value>
+    <comment>Program step 3. Never echoes the value.</comment>
+  </data>
+  <data name="Startup.ConnectionStringInvalid" xml:space="preserve">
+    <value>ConnectionStrings:Workbench must be a valid connection string that does not set Include Error Detail.</value>
+    <comment>Program step 3. Never echoes the value.</comment>
+  </data>
+  <data name="Startup.DemoPasswordMissing" xml:space="preserve">
+    <value>Demo:Password is not set. Store it with dotnet user-secrets or the Demo__Password environment variable; there is no built-in default.</value>
+    <comment>Program step 3. Never echoes the value.</comment>
+  </data>
+  <data name="Startup.NonLoopbackBinding" xml:space="preserve">
+    <value>Start-up refused: the host is bound to non-loopback address(es) {addresses}. ProtectYou listens on the loopback interface only (localhost, 127.0.0.1, [::1]); set Kestrel:Endpoints:Http:Url to http://localhost:5080 and run with --no-launch-profile.</value>
+    <comment>LoopbackBindingCheck (Security step 5), written to standard error. Args: addresses.</comment>
+  </data>
+  <data name="Startup.SupportedLanguagesEmpty" xml:space="preserve">
+    <value>Start-up refused: Localization:SupportedLanguages is empty or missing. List at least one language in appsettings.json; the first entry is the default language.</value>
+    <comment>SupportedLanguagesCheck (Security step 2b, LD-29), written to standard error.</comment>
+  </data>
+  <data name="Startup.SupportedLanguageInvalid" xml:space="preserve">
+    <value>Start-up refused: '{language}' in Localization:SupportedLanguages is not a predefined culture name. Use a culture name such as en or fr-FR.</value>
+    <comment>SupportedLanguagesCheck (Security step 2b), written to standard error. Args: language.</comment>
+  </data>
+  <data name="Startup.SupportedLanguageDuplicate" xml:space="preserve">
+    <value>Start-up refused: '{language}' is listed more than once in Localization:SupportedLanguages (names are compared without regard to case). List each language once.</value>
+    <comment>SupportedLanguagesCheck (Security step 2b), written to standard error. Args: language.</comment>
+  </data>
+  <data name="Startup.DefaultLanguageMismatch" xml:space="preserve">
+    <value>Start-up refused: the first entry of Localization:SupportedLanguages is '{language}', but the default language must be the neutral resources language '{neutralLanguage}'. Put the neutral resources language first.</value>
+    <comment>SupportedLanguagesCheck (Security step 2b), written to standard error. Args: language, neutralLanguage.</comment>
+  </data>
+  <data name="Startup.LanguageResourcesMissing" xml:space="preserve">
+    <value>Start-up refused: the language '{language}' is listed in Localization:SupportedLanguages, but the resource family {family} has no satellite resources for it. Add the translated resource file and rebuild, or remove the language from the list.</value>
+    <comment>SupportedLanguagesCheck (Security step 2b), written to standard error. Args: language, family.</comment>
+  </data>
+  <data name="Verb.MigrateCompleted" xml:space="preserve">
+    <value>Migrations applied: the database schema is up to date.</value>
+    <comment>Host verb migrate (LLD-1, Migration plan), written to standard output after the migrations ran.</comment>
+  </data>
+  <data name="Verb.Unknown" xml:space="preserve">
+    <value>Unknown command '{verb}'. Run ProtectYou without a command to start it, with the command migrate to apply the database migrations, or with the command reseed to empty the database and seed the demo data again.</value>
+    <comment>Host verbs (LLD-1), written to standard error with exit code 1. Args: verb.</comment>
+  </data>
+  <data name="Verb.ReseedCompleted" xml:space="preserve">
+    <value>Reseed completed: the database was emptied and seeded again with the demo users, the reference data and {claims} claims.</value>
+    <comment>Host verb reseed (Security step 4, FR-131), written to standard output. Args: claims.</comment>
+  </data>
+  <data name="Reseed.EnvironmentRefused" xml:space="preserve">
+    <value>Reseed refused: the environment '{environment}' is not allowed. reseed runs only as Development or Demo; set ASPNETCORE_ENVIRONMENT explicitly and run with --no-launch-profile.</value>
+    <comment>ReseedGuard (Security step 4, SEC-02), standard error, exit code 1. Args: environment.</comment>
+  </data>
+  <data name="Reseed.DatabaseHostNotLoopback" xml:space="preserve">
+    <value>Reseed refused: the database host in ConnectionStrings:Workbench is not a loopback host. reseed empties the database, so it runs only against localhost, 127.0.0.1 or ::1.</value>
+    <comment>ReseedGuard (Security step 4, SEC-02), standard error, exit code 1. No args: the connection string is never echoed.</comment>
+  </data>
+  <data name="Startup.SettingInvalid" xml:space="preserve">
+    <value>Start-up refused: the setting {setting} must be a positive whole number. Correct it in the configuration; there is no built-in default.</value>
+    <comment>Program step 3: RateLimiting and RequestTimeouts options (LLD-H54 H54-4). Args: setting. Never echoes the value.</comment>
+  </data>
+  <data name="Verb.UnknownDataset" xml:space="preserve">
+    <value>Unknown dataset '{dataset}'. The command reseed accepts --dataset {allowedDatasets} to add the stress dataset, or no --dataset for the demo data only.</value>
+    <comment>Host verb reseed (T8.10), written to standard error with exit code 1. Args: dataset, allowedDatasets.</comment>
+  </data>
+</root>

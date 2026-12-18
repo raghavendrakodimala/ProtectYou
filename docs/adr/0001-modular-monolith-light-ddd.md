@@ -1,8 +1,9 @@
 # ADR-0001: Modular monolith with light domain-driven design
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate.
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** solution-architect (proposal); product owner (approval).
 - **Related:** H21, DOM-60, B17, H31; `specs/features/claims-workbench/design.md` HLD-3, HLD-5.
+- **Amended by:** ADR-0015 (2026-12-16, H52). The Domain and Application also hold no user-displayed text or resource files; text is resolved in Api and Infrastructure. *(2026-12-16, OQ-R7-2.)* The one text formatter both need is a set of pure source files in Infrastructure, linked as source into the Api (`internal` in both); this is not a reference, so "Api references Infrastructure only to register it" holds unchanged.
 
 ## Context
 

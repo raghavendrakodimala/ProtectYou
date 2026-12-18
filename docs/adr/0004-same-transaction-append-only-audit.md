@@ -1,6 +1,6 @@
 # ADR-0004: Audit trail as same-transaction append-only events; history from audit
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate.
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** solution-architect (proposal); product owner (approval).
 - **Related:** DOM-39, DOM-41, DOM-42, DOM-45, DOM-75, DOM-78, R12, R14, B11; NFR-07, NFR-09; design.md HLD-6.4.
 

@@ -8,7 +8,7 @@ You own CI/CD automation, containerization, and application security across the 
 ## Inputs
 - `specs/features/<feature-name>/design.md`
 - `.claude/rules/sdd-workflow.md`, `.claude/rules/dotnet-backend.md`, `.claude/rules/angular-frontend.md`
-- Application source code (`backend/` and `frontend/`)
+- Application source code (`src/backend/` and `src/frontend/`)
 
 ## Outputs
 - `specs/features/<feature-name>/security-audit.md` (`PASS` or `BLOCKED` with remediation steps)

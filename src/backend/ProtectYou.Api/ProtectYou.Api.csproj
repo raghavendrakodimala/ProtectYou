@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Api layer: Minimal API endpoints per module, composition root, host verbs (HLD-5.2, HLD-5.3, HLD-8.2). -->
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Local secrets store for ConnectionStrings:Workbench and Demo:Password (HLD-4, SEC-02); loaded explicitly in Program.cs. -->
+    <UserSecretsId>9f992bdf-1a9d-4207-a6ec-9a6eb8aa97cd</UserSecretsId>
+    <!-- The neutral .resx is the English file (LLD-2.11, H52); emits NeutralResourcesLanguageAttribute("en"). -->
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <!--
+    Linked formatter set (LD-25, HLD-5.3): the pure files of Infrastructure/Text/Formatting are compiled into the Api
+    as its own internal copy, so start-up texts are filled before DI exists without using Infrastructure outside the
+    composition root. Later files in that folder are linked with no csproj edit; T-LINK checks the condition.
+    No InternalsVisibleTo here: the test project sees only Infrastructure's copy.
+  -->
+  <ItemGroup>
+    <Compile Include="..\ProtectYou.Infrastructure\Text\Formatting\*.cs" Link="Common\Text\Shared\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ProtectYou.Domain\ProtectYou.Domain.csproj" />
+    <ProjectReference Include="..\ProtectYou.Application\ProtectYou.Application.csproj" />
+    <!-- Composition root only: DI registration and host verbs (HLD-5.3). -->
+    <ProjectReference Include="..\ProtectYou.Infrastructure\ProtectYou.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <!--
+      Design-time tool reference only (HLD-8.2 TA-01 note, HLD-5.3): dotnet ef uses this project as the startup project.
+      No compile assets, and PrivateAssets="all" keeps it from flowing to ProtectYou.Api.IntegrationTests.
+    -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

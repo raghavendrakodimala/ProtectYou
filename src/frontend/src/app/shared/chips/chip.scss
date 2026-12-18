@@ -1,0 +1,74 @@
+// Non-interactive chips (ui-spec §8.1, §8.2, §8.6.3): icon + text + a 1 px border; colour is a
+// secondary cue only (WCAG 1.4.1). Status and payment-status chips use the status tones
+// (`--py-status-<tone>-fill / -border / -ink`, radius 8 px); flag chips use one neutral tone and are
+// pill-shaped (radius 11 px) so they are not mistaken for status chips (OQ-UI-08).
+// M-04: after a server-confirmed change the chip colours cross-fade, and a new flag chip fades in
+// (`animate.enter`); reduced motion: instant.
+
+.py-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid;
+  border-radius: 8px;
+  font: var(--mat-sys-label-medium);
+  white-space: nowrap;
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--py-duration-status-change);
+  transition-timing-function: var(--py-ease-standard);
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+@each $tone in ("neutral", "blue", "purple", "green", "dark", "red") {
+  .py-chip--#{$tone} {
+    background-color: var(--py-status-#{$tone}-fill);
+    border-color: var(--py-status-#{$tone}-border);
+    color: var(--py-status-#{$tone}-ink);
+  }
+}
+
+.py-chip--flag {
+  border-radius: 11px;
+  background-color: var(--mat-sys-surface-container-high);
+  border-color: var(--mat-sys-outline);
+  color: var(--mat-sys-on-surface);
+}
+
+// S4 advisory (ui-spec §8.2): outlined info chip, no fill, shown after the flags; informational only.
+.py-chip--advisory {
+  border-radius: 11px;
+  background-color: transparent;
+  border-color: var(--py-status-blue-border);
+  color: var(--py-status-blue-ink);
+}
+
+.py-chip--enter {
+  animation: py-chip-enter var(--py-duration-status-change) var(--py-ease-standard);
+}
+
+@keyframes py-chip-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.py-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

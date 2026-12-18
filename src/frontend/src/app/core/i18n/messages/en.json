@@ -1,0 +1,1169 @@
+{
+  "enum": {
+    "claimStatus": {
+      "Lodged": "Lodged",
+      "InAssessment": "In assessment",
+      "AwaitingInformation": "Awaiting information",
+      "Approved": "Approved",
+      "Closed": "Closed"
+    },
+    "closureOutcome": {
+      "Settled": "Settled",
+      "Declined": "Declined",
+      "Withdrawn": "Withdrawn",
+      "Duplicate": "Duplicate"
+    },
+    "costType": {
+      "Indemnity": "Indemnity",
+      "Expense": "Expense"
+    },
+    "paymentStatus": {
+      "Requested": "Requested",
+      "Confirmed": "Confirmed",
+      "Failed": "Failed",
+      "Cancelled": "Cancelled",
+      "Authorised": "Approved by Claims Manager",
+      "Rejected": "Rejected"
+    },
+    "payeeType": {
+      "Claimant": "Claimant",
+      "Repairer": "Repairer",
+      "Vendor": "Vendor"
+    },
+    "flag": {
+      "FollowUpOverdue": "Follow-up overdue",
+      "ReplyOwed": "Reply owed",
+      "PickUpOverdue": "Pick-up overdue",
+      "CoverageAlert": "Coverage alert",
+      "NoReserveSet": "No reserve set",
+      "NoFollowUpDate": "No follow-up date",
+      "PaymentNeedsAction": "Payment needs action"
+    },
+    "claimAction": {
+      "PickUp": "Pick up",
+      "AskForInformation": "Ask for information",
+      "RecordInformationReceived": "Information received",
+      "Approve": "Approve",
+      "BackToAssessment": "Back to assessment",
+      "CloseSettled": "Close as Settled",
+      "CloseDeclined": "Close as Declined",
+      "CloseWithdrawn": "Close as Withdrawn",
+      "CloseDuplicate": "Close as Duplicate",
+      "Reopen": "Reopen",
+      "TakeOver": "Take over",
+      "SetReserve": "Set reserve",
+      "SetFollowUpDate": "Set follow-up date",
+      "RequestIndemnityPayment": "Request payment (Indemnity)",
+      "RequestExpensePayment": "Request payment (Expense)",
+      "OpenTransferPage": "Open transfer page",
+      "AddFileNote": "Add file note",
+      "SendRepairerMessage": "New message",
+      "LogRepairerReply": "Log repairer reply",
+      "AttachDocument": "Attach document",
+      "EmailClaimant": "Email claimant"
+    },
+    "paymentAction": {
+      "Send": "Send payment",
+      "SimulateBankRejection": "Simulate bank rejection (demo)",
+      "Cancel": "Cancel payment",
+      "Retry": "Retry",
+      "RecordAsMadeInError": "Record as made in error",
+      "Approve": "Approve payment",
+      "Reject": "Reject payment"
+    },
+    "auditEventType": {
+      "PickedUp": "Picked up",
+      "InformationRequested": "Information requested",
+      "InformationReceived": "Information received",
+      "Approved": "Claim approved",
+      "BackToAssessment": "Back to assessment",
+      "Closed": "Claim closed",
+      "DuplicateRecorded": "Duplicate recorded",
+      "Reopened": "Claim reopened",
+      "TakenOver": "Taken over",
+      "FollowUpDateSet": "Follow-up date set",
+      "ReserveSet": "Reserve set",
+      "PaymentRequested": "Payment requested",
+      "PaymentSent": "Payment sent",
+      "PaymentFailed": "Payment failed",
+      "PaymentCancelled": "Payment cancelled",
+      "FileNoteAdded": "File note added",
+      "RepairerMessageSent": "Repairer message sent",
+      "RepairerReplyLogged": "Repairer reply logged",
+      "DocumentAttached": "Document attached",
+      "NotificationFailed": "Letter not produced",
+      "PaymentAuthorised": "Payment approved",
+      "PaymentRejected": "Payment rejected",
+      "ClaimantEmailSent": "Claimant email sent (simulated)"
+    },
+    "expenseLabel": {
+      "Surveyor": "Surveyor",
+      "Legal": "Legal",
+      "Other": "Other"
+    },
+    "vendorType": {
+      "Surveyor": "Surveyor",
+      "Assessor": "Assessor",
+      "Legal": "Legal"
+    },
+    "repairerType": {
+      "MotorRepairer": "Motor repairer",
+      "PropertyContractor": "Property contractor"
+    },
+    "riskObjectKind": {
+      "Vehicle": "Vehicle",
+      "Property": "Property"
+    },
+    "line": {
+      "Motor": "Motor",
+      "Property": "Property"
+    },
+    "role": {
+      "Adjuster": "Adjuster",
+      "Manager": "Claims Manager"
+    },
+    "recipientType": {
+      "Claimant": "Claimant",
+      "Repairer": "Repairer"
+    },
+    "messageDirection": {
+      "Outbound": "Outbound",
+      "Inbound": "Inbound"
+    },
+    "reserveMovementKind": {
+      "Initial": "Initial",
+      "Adjustment": "Adjustment",
+      "Release": "Release"
+    },
+    "letterTemplateKey": {
+      "Approved": "Approved",
+      "Declined": "Declined",
+      "PaymentAdviceClaimant": "Claimant payment advice",
+      "PaymentAdviceRepairer": "Repairer payment advice"
+    },
+    "letterChannel": {
+      "EmailSimulated": "Email (simulated)"
+    },
+    "letterStatus": {
+      "SentSimulated": "Sent (simulated)"
+    }
+  },
+  "format": {
+    "utc": "UTC",
+    "today": "Today {date} (UTC calendar date)"
+  },
+  "common": {
+    "unexpectedError": "Something went wrong. Nothing was changed by this page. Reference: {traceId}",
+    "close": "Close",
+    "notApplicable": "not applicable",
+    "loading": "Loading",
+    "statusChip": {
+      "withOutcome": "{status} · {outcome}",
+      "outcomeWithReason": "{outcome} ({reason})"
+    },
+    "flagChips": {
+      "label": "Flags: {flags}",
+      "none": "No flags"
+    },
+    "asOf": {
+      "text": "As of {dateTime}",
+      "refresh": "Refresh, last refreshed {dateTime}",
+      "loaded": "Loaded {time} UTC"
+    },
+    "currencyTotals": {
+      "label": "Outstanding on this list (all pages):"
+    },
+    "moneyTable": {
+      "caption": "Balances per cost type, {currency}",
+      "costType": "Cost type",
+      "reserve": "Reserve",
+      "paid": "Paid",
+      "paidDescription": "Paid (Confirmed)",
+      "outstanding": "Outstanding",
+      "availableToPay": "Available to pay",
+      "availableToPayHelp": "Outstanding minus payments waiting to be sent",
+      "incurred": "Incurred",
+      "total": "Total"
+    },
+    "claimTable": {
+      "claimNumber": "Claim number",
+      "claimant": "Claimant",
+      "status": "Status",
+      "market": "Market",
+      "line": "Line",
+      "assignee": "Assignee",
+      "unassigned": "Unassigned",
+      "flags": "Flags",
+      "age": "Age (days)",
+      "followUp": "Follow-up",
+      "outstanding": "Outstanding",
+      "indemnityOutstanding": "Indemnity outstanding",
+      "expenseOutstanding": "Expense outstanding",
+      "outcome": "Outcome",
+      "outcomeWithReason": "{outcome} ({reason})",
+      "closed": "Closed (UTC)",
+      "indemnityPaid": "Indemnity paid",
+      "expensePaid": "Expense paid"
+    },
+    "paginator": {
+      "itemsPerPage": "Rows per page",
+      "firstPage": "First page",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "lastPage": "Last page",
+      "range": "{start}–{end} of {total}",
+      "rangeEmpty": "0 of {total}"
+    },
+    "listFilters": {
+      "status": "Status",
+      "market": "Market",
+      "assignee": "Assignee",
+      "all": "All",
+      "clear": "Clear filters"
+    },
+    "outcomeUnknown": "Outcome not known yet.",
+    "checkStatus": "Check status",
+    "checking": "Checking…",
+    "checkAgain": "Check again",
+    "reference": "Reference: {traceId}",
+    "reloadClaim": "Reload claim",
+    "dismiss": "Dismiss",
+    "refusalAlert": {
+      "takeOver": "Take over…"
+    },
+    "staleChange": {
+      "noLongerAvailable": "This action is no longer available on the updated claim."
+    },
+    "reasonField": {
+      "helper": "{min}–{max} characters",
+      "counter": "{count} / {max}"
+    },
+    "amountField": {
+      "accessibleName": "{label}, {currency}",
+      "helper": "Digits and one decimal point, {minorUnits} decimals"
+    },
+    "attachmentField": {
+      "choose": "Choose file…",
+      "helper": "PDF, JPG or PNG, up to {megabytes} MB",
+      "count": "{count} of {max} documents",
+      "file": "{name} · {megabytes} MB",
+      "remove": "Remove {name}"
+    },
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "requiredNote": "* Required",
+    "errorSummary": {
+      "title": {
+        "one": "{count} field needs attention",
+        "other": "{count} fields need attention"
+      }
+    },
+    "datepicker": {
+      "calendar": "Calendar",
+      "openCalendar": "Open calendar",
+      "closeCalendar": "Close calendar",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "previousYear": "Previous year",
+      "nextYear": "Next year",
+      "previousYears": "Previous 24 years",
+      "nextYears": "Next 24 years",
+      "chooseDate": "Choose date",
+      "chooseMonthAndYear": "Choose month and year"
+    }
+  },
+  "mirror": {
+    "UNAUTHENTICATED.Detail": "Your session has ended. Sign in again.",
+    "ROLE_NOT_PERMITTED.Detail": "Claims Managers have view-only access.",
+    "MANAGER_ONLY.Detail": "This page is for the Claims Manager.",
+    "CLAIM_NOT_FOUND.Detail": "No claim has the number {claimNumber}.",
+    "REASON_LENGTH_INVALID.Detail": "Give a reason of {min}–{max} characters.",
+    "TEXT_LENGTH_INVALID.Detail": "Write {min}–{max} characters.",
+    "AMOUNT_INVALID.Detail": "Amounts on this claim are in {currency} with {minorUnits} decimals.",
+    "DOCUMENT_TYPE_NOT_ALLOWED.Detail": "Only PDF, JPG or PNG up to 10 MB.",
+    "MESSAGE_DOCUMENT_LIMIT_EXCEEDED.Detail": "Attach up to {maxDocuments} documents per message.",
+    "VALIDATION_FAILED.Field.followUpDate.Required": "A follow-up date is required.",
+    "FOLLOW_UP_DATE_IN_PAST.Detail": "The follow-up date must be today or later.",
+    "DECLINE_DETAILS_REQUIRED.Detail": "Choose a decline reason and write the explanation for the customer.",
+    "DUPLICATE_ORIGINAL_INVALID.Detail": "The original must be another claim on the same policy, not itself a duplicate.",
+    "VALIDATION_FAILED.Field.documentType.Required": "Choose a document type.",
+    "CLAIM_NUMBER_CONFIRMATION_REQUIRED.Detail": "Confirm the claim number to attach.",
+    "REJECT_REASON_REQUIRED.Detail": "Give a reason of {min}–{max} characters to reject this payment."
+  },
+  "announce": {
+    "pickedUp": "You picked up {claimNumber}. It is now In assessment and assigned to you.",
+    "informationRequested": "Information requested. Follow-up {date}.",
+    "informationReceived": "Information received. {claimNumber} is back In assessment.",
+    "approved": "{claimNumber} is approved.",
+    "backToAssessment": "{claimNumber} is back In assessment.",
+    "followUpDateSet": "Follow-up date set to {date}.",
+    "paymentSent": "Payment #{paymentNumber} sent.",
+    "paymentCancelled": "Payment #{paymentNumber} cancelled.",
+    "paymentRejectionSimulated": "Payment #{paymentNumber} marked as Failed (simulated rejection).",
+    "reserveSet": "{costType} reserve updated.",
+    "reserveUnchanged": "Reserve unchanged; nothing was recorded.",
+    "paymentRequested": "Payment #{paymentNumber} requested.",
+    "paymentRequestedUnnumbered": "Payment requested.",
+    "paymentApproved": "Payment #{paymentNumber} approved.",
+    "paymentRejected": "Payment #{paymentNumber} rejected."
+  },
+  "shell": {
+    "productName": "ProtectYou Claims Workbench",
+    "demo": "DEMO",
+    "skipToMain": "Skip to main content",
+    "search": {
+      "label": "Find claim",
+      "inputLabel": "Find claim by number",
+      "placeholder": "e.g. UK-MOT-000123",
+      "open": "Find claim"
+    },
+    "userMenu": "{name} · {role}",
+    "signOut": "Sign out",
+    "caseloadNav": "Caseload",
+    "tabs": {
+      "mine": "My open claims",
+      "unassigned": "Unassigned (Lodged)",
+      "open": "All open claims",
+      "closed": "Closed claims",
+      "dashboard": "Dashboard",
+      "approvals": "Awaiting approval"
+    },
+    "tabWithCount": "{label} ({count})",
+    "titleFormat": "{Page} · ProtectYou Claims Workbench"
+  },
+  "auth": {
+    "demoBanner": {
+      "heading": "DEMO ENVIRONMENT — NOT REAL SECURITY",
+      "fictional": "Accounts, claims and people are fictional.",
+      "noRealData": "Do not enter real passwords or personal data."
+    },
+    "username": "User name",
+    "password": "Password",
+    "showPassword": "Show password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "demoAccounts": "Demo accounts: adjuster.a · adjuster.b · manager",
+    "signInUnreachable": "Couldn't reach the server. Check your connection and try again."
+  },
+  "claim": {
+    "title": "{claimNumber}",
+    "loadFailed": "Couldn't load this claim.",
+    "back": {
+      "mine": "Back to My open claims",
+      "unassigned": "Back to Unassigned (Lodged)",
+      "open": "Back to All open claims",
+      "closed": "Back to Closed claims"
+    },
+    "header": {
+      "viewOnly": "View only",
+      "lineMarketCurrency": "{line} · {market} · {currency}",
+      "assignee": "Assignee",
+      "unassigned": "Unassigned",
+      "followUp": "Follow-up",
+      "noFollowUp": "—",
+      "followUpNone": "None",
+      "age": "Age",
+      "ageDays": {
+        "one": "{days} day",
+        "other": "{days} days"
+      },
+      "reopened": "Reopened",
+      "claimant": "Claimant",
+      "flags": "Flags:",
+      "surveyorAdvisory": "Advisory: Surveyor required (IN motor)",
+      "actions": "Claim actions",
+      "closeClaim": "Close claim",
+      "moreActions": "More actions",
+      "nonAssignee": "Assigned to {name}. Only {name} can change status, reserves, follow-up date or payments. You can take over the claim with a reason, or add notes, messages and documents.",
+      "takeOver": "Take over…",
+      "reopen": "Reopen…",
+      "backToAssessment": "Back to assessment…"
+    },
+    "closedBanner": {
+      "outcomeOn": "Closed · {outcome} on {date}.",
+      "reason": "Close reason: {reason}.",
+      "declinedReason": "Close reason: {reason}. {explanation}.",
+      "finalPaid": "Final paid: Indemnity {indemnity} · Expense {expense}."
+    },
+    "warnings": {
+      "label": "Warning:",
+      "excessNotYetDeducted": "Excess {amount} not yet deducted. It comes off the next Indemnity payment or a retry."
+    },
+    "tabs": {
+      "label": "Claim sections",
+      "summary": "Summary",
+      "financials": "Financials",
+      "payments": "Payments",
+      "documents": "Documents",
+      "messages": "Messages",
+      "notes": "File notes",
+      "letters": "Letters",
+      "history": "History",
+      "withCount": "{label} ({count})",
+      "replyOwed": "reply owed"
+    },
+    "summary": {
+      "coverageAlert": {
+        "title": "Coverage alert",
+        "text": "The date of loss, {dateOfLoss}, is outside the policy cover. Policy period: {inceptionDate} – {expiryDate}.",
+        "cancelled": "Policy cancelled on {cancellationDate}.",
+        "overrideNeeded": "Approving needs an override reason.",
+        "overridden": "Approved with override reason."
+      }
+    },
+    "sections": {
+      "summary": {
+        "lossTitle": "Claim and loss event",
+        "what": "What",
+        "dateOfLoss": "Date of loss",
+        "where": "Where",
+        "reported": "Reported",
+        "claimAge": "Claim age",
+        "ageDays": {
+          "one": "{days} day",
+          "other": "{days} days"
+        },
+        "reopened": "Reopened",
+        "reopenedTimes": {
+          "one": "{count} time",
+          "other": "{count} times"
+        },
+        "policyTitle": "Policy (reference only)",
+        "policy": "Policy",
+        "lineMarketCurrency": "Line {line} · Market {market} · Currency {currency}",
+        "cover": "Cover",
+        "coverPeriod": "{from} – {to}",
+        "cancellation": "Cancellation",
+        "excess": "Excess",
+        "remainingExcess": "Remaining excess",
+        "sumInsured": "Sum insured",
+        "policyholder": "Policyholder",
+        "claimantTitle": "Claimant",
+        "phone": "Phone",
+        "email": "Email",
+        "address": "Address",
+        "contactReadOnly": "Contact details can't be edited here.",
+        "riskObjectVehicle": "Risk object (vehicle)",
+        "riskObjectProperty": "Risk object (property)",
+        "registration": "Registration",
+        "makeAndModel": "Make and model",
+        "moneyTitle": "Money ({currency})",
+        "openFinancials": "Open Financials ›"
+      },
+      "financials": {
+        "balancesTitle": "Balances ({currency})",
+        "policyExcess": "Policy excess {amount}",
+        "remainingExcess": "Remaining excess {amount}",
+        "notYetDeducted": "not yet deducted",
+        "waiting": "Waiting to be sent: Indemnity {indemnity} ({indemnityCount}) · Expense {expense} ({expenseCount})",
+        "floor": "Lowest reserve allowed (paid and waiting): Indemnity {indemnity} · Expense {expense}",
+        "movementsTitle": "Reserve movements",
+        "caption": "Reserve movements, newest first",
+        "when": "When (UTC)",
+        "costType": "Cost type",
+        "movement": "Movement",
+        "change": "Change",
+        "resultingTotal": "Resulting total",
+        "reason": "Reason",
+        "by": "By",
+        "empty": "No reserve set yet.",
+        "loading": "Loading reserve movements",
+        "loadFailed": "Couldn't load the reserve movements."
+      },
+      "payments": {
+        "title": "Payments",
+        "openTransferPage": "Open transfer page ({count} waiting)",
+        "caption": "Payments on this claim",
+        "numberShort": "#",
+        "number": "Payment number",
+        "status": "Status",
+        "costType": "Cost type",
+        "costTypeWithLabel": "{costType} · {expenseLabel}",
+        "payee": "Payee",
+        "payeeWithType": "{name} ({payeeType})",
+        "gross": "Gross",
+        "excess": "Excess",
+        "net": "Net",
+        "requested": "Requested (UTC)",
+        "confirmed": "Confirmed (UTC)",
+        "reference": "Reference",
+        "actions": "Actions",
+        "retryOf": "Retry of #{number}",
+        "retriedAs": "Retried as #{number}",
+        "cancelReason": "Cancel reason: {reason}",
+        "failureReason": {
+          "SimulatedRejection": "Simulated rejection"
+        },
+        "rowMenu": "Actions for payment #{number}",
+        "cancel": "Cancel payment…",
+        "retry": "Retry…",
+        "recordAsMadeInError": "Record as made in error…",
+        "viewHistory": "View history",
+        "stateHistory": {
+          "toggle": "State history of payment #{number}",
+          "created": "{to} · {actor} · {dateTime}",
+          "change": "{from} → {to} · {actor} · {dateTime}",
+          "reason": "Reason: {reason}",
+          "reference": "Reference: {reference}"
+        },
+        "empty": "No payments on this claim.",
+        "loading": "Loading payment details",
+        "loadFailed": "Couldn't load the payment details.",
+        "awaitingApproval": "Awaiting approval",
+        "approve": "Approve",
+        "reject": "Reject…",
+        "rejectedNote": "Rejected by Claims Manager on {dateTime}: {reason}"
+      },
+      "history": {
+        "title": "History",
+        "show": "Show",
+        "filter": {
+          "all": "All",
+          "statusAndAssignment": "Status and assignment",
+          "money": "Money (reserves and payments)",
+          "communication": "Communication (messages, letters, notes, documents)"
+        },
+        "order": "Order",
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "showOlder": "Show older",
+        "showNewer": "Show newer",
+        "system": "System",
+        "entryMeta": "{dateTime} · {actor}",
+        "reason": "Reason: \"{reason}\"",
+        "coverageOverrideReason": "Coverage override reason: \"{reason}\"",
+        "change": {
+          "changed": "{field} {before} → {after}",
+          "set": "{field} {after}",
+          "cleared": "{field} {before} → cleared"
+        },
+        "fact": "{field} {value}",
+        "field": {
+          "status": "Status",
+          "assignee": "Assignee",
+          "followUpDate": "Follow-up date",
+          "total": "Total",
+          "delta": "Change",
+          "gross": "Gross",
+          "excess": "Excess",
+          "net": "Net",
+          "coverageAlert": "Coverage alert",
+          "outcome": "Outcome",
+          "previousOutcome": "Previous outcome",
+          "costType": "Cost type",
+          "reserveMovementKind": "Movement",
+          "payeeType": "Payee type",
+          "paymentStatus": "Payment status",
+          "triggerEventType": "Linked to",
+          "letterTemplateKey": "Letter",
+          "recipientType": "Recipient",
+          "declineReason": "Decline reason",
+          "documentType": "Document type",
+          "failureReason": "Failure reason",
+          "originalClaimNumber": "Duplicate of",
+          "duplicateClaimNumber": "Duplicate claim",
+          "paymentNumber": "Payment",
+          "retryOfNumber": "Retry of",
+          "reference": "Reference",
+          "reopenCount": "Reopen count",
+          "sizeBytes": "Size",
+          "repairerId": "Repairer",
+          "attachmentDocumentIds": "Attachments",
+          "release": {
+            "amount": "Release {n} amount",
+            "costType": "Release {n} cost type"
+          },
+          "threshold": "Approval threshold",
+          "amountAtDecision": "Amount at decision",
+          "requiresApproval": "Needs approval",
+          "trigger": "Approval trigger",
+          "approver": "Decided by"
+        },
+        "code": {
+          "failureReason": {
+            "SimulatedRejection": "Simulated rejection"
+          },
+          "trigger": {
+            "PaymentAmount": "Payment amount",
+            "ClaimTotal": "Claim total"
+          }
+        },
+        "value": {
+          "true": "Yes",
+          "false": "No",
+          "paymentNumber": "#{number}",
+          "megabytes": "{megabytes} MB"
+        },
+        "viewPayment": "View payment",
+        "viewMovement": "View movement",
+        "viewClaim": "View claim",
+        "viewNote": "View note",
+        "viewMessage": "View message",
+        "viewDocument": "View document",
+        "viewLetter": "View letter",
+        "viewLetters": "View letters",
+        "viewEntry": "View entry",
+        "empty": "No history entries.",
+        "filteredEmpty": "No entries of this kind among those loaded.",
+        "loading": "Loading history",
+        "loadFailed": "Couldn't load the history."
+      },
+      "documents": {
+        "title": "Documents",
+        "columns": {
+          "type": "Type",
+          "name": "Name",
+          "size": "Size",
+          "addedBy": "Added by",
+          "added": "Added (UTC)",
+          "actions": "Actions"
+        },
+        "sizeMegabytes": "{megabytes} MB",
+        "sizeKilobytes": "{kilobytes} KB",
+        "open": "Download",
+        "openNamed": "Download {name}",
+        "empty": "No documents yet.",
+        "loadFailed": "Couldn't load the documents.",
+        "openFailed": "Couldn't download the document."
+      },
+      "messages": {
+        "title": "Repairer messages",
+        "threads": "Threads",
+        "claimantThread": "Claimant emails",
+        "replyOwed": "reply owed",
+        "repairer": "{name} ({type}, {market})",
+        "outbound": "{direction} · {author} · {dateTime} · {status}",
+        "inbound": "{direction} from {repairer} · logged by {author} · {dateTime}",
+        "sentSimulated": "Sent (simulated)",
+        "empty": "No repairer messages yet.",
+        "loadFailed": "Couldn't load the messages."
+      },
+      "notes": {
+        "title": "File notes (internal)",
+        "byline": "{author} · {dateTime}",
+        "empty": "No file notes yet.",
+        "loadFailed": "Couldn't load the file notes."
+      },
+      "letters": {
+        "title": "Letters (simulated email)",
+        "columns": {
+          "event": "Event",
+          "recipient": "Recipient",
+          "subject": "Subject",
+          "sent": "Sent (UTC)",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "event": {
+          "Approved": "Claim approved",
+          "Declined": "Claim declined",
+          "PaymentAdviceClaimant": "Payment confirmed",
+          "PaymentAdviceRepairer": "Payment confirmed"
+        },
+        "recipientValue": "{name} ({recipientType})",
+        "view": "View",
+        "viewNamed": "View {subject}",
+        "empty": "No letters yet.",
+        "loadFailed": "Couldn't load the letters."
+      }
+    },
+    "dialogs": {
+      "letter": {
+        "title": "View letter",
+        "recipient": "Recipient",
+        "channel": "Channel",
+        "template": "Template",
+        "subject": "Subject",
+        "event": "Event",
+        "sent": "Sent",
+        "status": "Status",
+        "body": "Letter text",
+        "viewHistory": "Open History",
+        "loadFailed": "Couldn't load this letter."
+      },
+      "sendPayment": {
+        "title": "Send payment #{number} (simulated)",
+        "question": "Send {amount} to {payee} · {account}?",
+        "questionNoAccount": "Send {amount} to {payee}?",
+        "figures": "Gross {gross} · Excess applied {excess} · Net {net}",
+        "noRealMoney": "No real money moves.",
+        "adviceRecorded": "A payment advice will be recorded to {payee}.",
+        "noLetterVendor": "No letter is produced for vendor payments.",
+        "confirm": "Send payment",
+        "busy": "Sending…"
+      },
+      "cancelPayment": {
+        "title": "Cancel payment #{number}",
+        "summary": "Cancelling frees net {net} and gives back excess {excess}.",
+        "reason": "Reason",
+        "keep": "Keep payment",
+        "confirm": "Cancel payment",
+        "busy": "Saving…"
+      },
+      "simulateRejection": {
+        "title": "Simulate bank rejection (demo)",
+        "text": "Demo control. This marks payment #{number} as Failed with reason Simulated rejection. Failed is final: to pay, request a new payment with Retry. The amount ({amount}) and any excess it took ({excess}) are freed.",
+        "keep": "Keep payment",
+        "confirm": "Simulate rejection",
+        "busy": "Saving…"
+      },
+      "closeClaim": {
+        "title": "Close {claimNumber} · Step 1 of 2",
+        "titleConfirm": "Close {claimNumber} · Step 2 of 2: confirm",
+        "outcome": "Outcome",
+        "declineReason": "Decline reason",
+        "explanation": "Explanation for the customer",
+        "explanationNote": "Shown in the Declined letter. Internal reasoning belongs in a file note, never here.",
+        "reason": "Reason",
+        "originalClaimNumber": "Original claim number",
+        "review": "Review close ›",
+        "back": "‹ Back",
+        "confirm": "Close claim",
+        "closingAs": "You are closing this claim as {outcome}.",
+        "outcomeWithReason": "{outcome} ({reason})",
+        "releaseTitle": "Reserve released with the close:",
+        "nothingToRelease": "No reserve is left to release.",
+        "outstandingAfter": "Outstanding after close: {amount} on both cost types.",
+        "followUpCleared": "Follow-up date {date} will be cleared.",
+        "assigneeStays": "Assignee stays {name}.",
+        "becomeAssignee": "You will become the assignee of this claim.",
+        "declinedLetter": "A Declined letter will be recorded to {name}, naming the complaints body {complaintsBody}.",
+        "noLetter": "No letter is produced for this close.",
+        "openPayments": "Open Payments",
+        "success": "{claimNumber} is closed as {outcome}."
+      },
+      "reopen": {
+        "title": "Reopen {claimNumber}",
+        "closedAs": "Closed as {outcome} on {date} · last assignee {name}.",
+        "closedAsUnassigned": "Closed as {outcome} on {date}.",
+        "reason": "Reason",
+        "afterTitle": "After reopening:",
+        "afterAssignee": "the claim moves to In assessment and you become the assignee;",
+        "afterReserves": "each reserve stays at the amount already paid (Indemnity {indemnity}, Expense {expense}), so outstanding is {outstanding} until you set a new total;",
+        "afterExcess": "the excess is not reset (remaining excess {remainingExcess});",
+        "afterHistory": "the previous outcome stays in the history.",
+        "confirm": "Reopen claim",
+        "success": "{claimNumber} is reopened and assigned to you."
+      },
+      "takeOver": {
+        "title": "Take over {claimNumber}",
+        "currentlyAssigned": "Currently assigned to {name}.",
+        "reason": "Reason",
+        "staysSame": "What stays the same: {items}.",
+        "staysFollowUp": "follow-up date {date}",
+        "staysReserves": "reserves",
+        "staysWaiting": {
+          "one": "{count} payment waiting ({payments})",
+          "other": "{count} payments waiting ({payments})"
+        },
+        "waitingPayment": "#{paymentNumber} {costType} net {net}",
+        "partSeparator": " · ",
+        "listSeparator": ", ",
+        "canSendOrCancel": {
+          "one": "After taking over, you can send or cancel it.",
+          "other": "After taking over, you can send or cancel them."
+        },
+        "formerAssignee": "The history will show {name} as former assignee.",
+        "confirm": "Take over claim",
+        "success": "You took over {claimNumber}. You are now the assignee."
+      },
+      "askForInformation": {
+        "title": "Ask for information {claimNumber}",
+        "lead": "The claim moves to Awaiting information until the information arrives.",
+        "reason": "Reason",
+        "confirm": "Ask for information"
+      },
+      "approve": {
+        "title": "Approve {claimNumber}",
+        "overrideHint": "You can still approve. A coverage override reason is required.",
+        "overrideReason": "Coverage override reason",
+        "letter": "Approving records an Approved letter to the claimant stating the policy excess ({excess}).",
+        "confirm": "Approve claim",
+        "setReserve": "Set reserve"
+      },
+      "backToAssessment": {
+        "title": "Back to assessment {claimNumber}",
+        "lead": "The claim moves back to In assessment.",
+        "reason": "Reason",
+        "confirm": "Move back to assessment"
+      },
+      "followUpDate": {
+        "title": "Set follow-up date {claimNumber}",
+        "label": "Follow-up date",
+        "helper": "Today or later (today is {date}, UTC)",
+        "confirm": "Set follow-up date"
+      },
+      "attachDocument": {
+        "title": "Attach document {claimNumber}",
+        "lead": "The document is filed on this claim. It can't be deleted or replaced afterwards; a corrected version is attached as a new document.",
+        "file": "File",
+        "fileRequired": "Choose a file to attach.",
+        "type": "Type",
+        "confirmClaimNumber": "I confirm this document belongs to claim",
+        "confirm": "Attach",
+        "success": "Document attached."
+      },
+      "repairerMessage": {
+        "title": "New message {claimNumber}",
+        "recipient": "Recipient",
+        "recipientRequired": "Choose a recipient.",
+        "text": "Message",
+        "privacyReminder": "Don't include claimant information the repair doesn't need.",
+        "repairersLoadFailed": "Couldn't load the repairers.",
+        "attachments": "Attachments",
+        "documentType": "Type of {name}",
+        "confirmClaimNumber": {
+          "one": "I confirm this document belongs to claim",
+          "other": "I confirm these documents belong to claim"
+        },
+        "confirm": "Send message",
+        "success": "Message sent (simulated).",
+        "recipientClaimant": "Claimant (email, simulated)",
+        "subject": "Subject",
+        "claimantSuccess": "Email sent (simulated)."
+      },
+      "logReply": {
+        "title": "Log repairer reply {claimNumber}",
+        "repairer": "Repairer",
+        "repairerRequired": "Choose the repairer who replied.",
+        "text": "Reply",
+        "privacyReminder": "Don't include claimant information the repair doesn't need.",
+        "repairersLoadFailed": "Couldn't load the repairers.",
+        "attachments": "Attachments",
+        "documentType": "Type of {name}",
+        "confirmClaimNumber": {
+          "one": "I confirm this document belongs to claim",
+          "other": "I confirm these documents belong to claim"
+        },
+        "confirm": "Log reply",
+        "success": "Reply logged."
+      },
+      "fileNote": {
+        "title": "Add file note {claimNumber}",
+        "lead": "File notes are internal. They never go to the customer.",
+        "text": "Note",
+        "madeInError": "payment {reference} recorded in error; finance to recover",
+        "confirm": "Add file note",
+        "success": "File note added."
+      },
+      "setReserve": {
+        "title": "Set reserve {claimNumber}",
+        "costType": "Cost type",
+        "currentTotal": "Current total {amount}",
+        "lowestAllowed": "Lowest allowed {amount} (paid and waiting)",
+        "newTotal": "New total",
+        "change": "Change to be recorded: {kind} {delta}",
+        "noChange": "No change; nothing will be recorded.",
+        "previewFailed": "Couldn't work out the change.",
+        "reason": "Reason",
+        "confirm": "Save reserve"
+      },
+      "requestPayment": {
+        "title": "Request payment {claimNumber} · Step 1 of 2",
+        "titleConfirm": "Request payment {claimNumber} · Step 2 of 2: confirm",
+        "retryTitle": "Retry payment #{number} · Step 1 of 2",
+        "retryTitleConfirm": "Retry payment #{number} · Step 2 of 2: confirm",
+        "retryBanner": "This new payment will be linked to failed payment #{number}.",
+        "costType": "Cost type",
+        "costTypeHint": "Indemnity only on an approved claim",
+        "payeeType": "Payee type",
+        "payeeTypeHint": "Expense: Vendor only",
+        "payee": "Payee",
+        "payeeOption": "{name} ({payeeType})",
+        "payeeHint": "Only payees in market {market} are listed",
+        "payeeRequired": "Choose a payee.",
+        "payeesLoadFailed": "Couldn't load the payees. Close this dialog and try again.",
+        "expenseLabel": "Expense label",
+        "expenseLabelNone": "None",
+        "expenseLabelHint": "Shown with the cost type, as in Expense · Surveyor",
+        "gross": "Gross amount",
+        "availableToPay": "Available to pay ({costType}) {amount}",
+        "remainingExcess": "Remaining excess {amount}",
+        "review": "Review payment ›",
+        "back": "‹ Back",
+        "confirmPayee": "{costType} to {payee}",
+        "previewGross": "Gross amount",
+        "previewExcess": "− Excess applied",
+        "previewExcessAfter": "(remaining excess after this: {amount})",
+        "previewNoExcess": "(no excess on Expense)",
+        "previewNet": "= Net to pay",
+        "availableAfter": "Available to pay after this request: {amount}",
+        "requestedNote": "The payment will be Requested. Send it on the simulated transfer page.",
+        "previewLoading": "Working out the figures…",
+        "previewFailed": "Couldn't work out the figures.",
+        "setReserve": "Set reserve",
+        "confirm": "Confirm request",
+        "approvalNotice": "This payment will need Claims Manager approval before it can be sent."
+      }
+    }
+  },
+  "system": {
+    "notFound": {
+      "back": "Back to the previous list"
+    },
+    "pageNotFound": "There is no page at this address.",
+    "pageNotFoundTitle": "Page not found",
+    "goToStartPage": "Go to my start page",
+    "forbidden": "This page is not available for your role.",
+    "forbiddenTitle": "Page not for this role"
+  },
+  "caseload": {
+    "loadFailed": "Couldn't load your claims.",
+    "loadFailedAll": "Couldn't load the claims.",
+    "filteredEmpty": "No claims match these filters.",
+    "mine": {
+      "sorted": "Sorted: flagged first, then follow-up date",
+      "caption": {
+        "one": "My open claims, {count} claim, sorted flagged first then by follow-up date",
+        "other": "My open claims, {count} claims, sorted flagged first then by follow-up date"
+      },
+      "loading": "Loading my open claims",
+      "empty": {
+        "before": "You have no open claims. Pick up a new claim from ",
+        "link": "Unassigned (Lodged)",
+        "after": "."
+      }
+    },
+    "unassigned": {
+      "sorted": "Sorted: oldest reported first",
+      "caption": {
+        "one": "Unassigned (Lodged), {count} claim, sorted oldest reported first",
+        "other": "Unassigned (Lodged), {count} claims, sorted oldest reported first"
+      },
+      "loading": "Loading unassigned claims",
+      "empty": "No unassigned claims. New claims will appear here.",
+      "footer": {
+        "one": "{count} unassigned claim. Lodged claims carry no reserve, so no outstanding is shown.",
+        "other": "{count} unassigned claims. Lodged claims carry no reserve, so no outstanding is shown."
+      }
+    },
+    "closed": {
+      "sorted": "Sorted: newest closed first",
+      "caption": {
+        "one": "Closed claims, {count} claim, sorted newest closed first",
+        "other": "Closed claims, {count} claims, sorted newest closed first"
+      },
+      "loading": "Loading closed claims",
+      "empty": "No closed claims yet."
+    },
+    "open": {
+      "sorted": "Sorted: flagged first, then follow-up date",
+      "caption": {
+        "one": "All open claims, {count} claim, sorted flagged first then by follow-up date",
+        "other": "All open claims, {count} claims, sorted flagged first then by follow-up date"
+      },
+      "loading": "Loading all open claims",
+      "empty": "No open claims.",
+      "subViews": {
+        "label": "All open claims view",
+        "claims": "Claims",
+        "summary": "Exposure summary"
+      },
+      "counts": {
+        "open": "Open {count}",
+        "item": "{label} {count}",
+        "unassignedLodged": "Unassigned Lodged: {count}"
+      },
+      "summary": {
+        "note": "Totals are per currency. Currencies are never added together. IBNR not included.",
+        "countsTitle": "Counts",
+        "byStatus": "By status:",
+        "unassignedLodged": "Unassigned Lodged: {count} (no reserve; not in figures)",
+        "flagsTitle": "Flags (open claims)",
+        "show": "Show",
+        "outstanding": "Outstanding",
+        "incurred": "Incurred",
+        "caption": "{measure} per market and line, {currency}",
+        "marketLine": "Market and line",
+        "lineLabel": "{market} {line}",
+        "indemnity": "Indemnity ({currency})",
+        "expense": "Expense ({currency})",
+        "total": "Total ({currency})",
+        "filtered": "Filtered: {filters}",
+        "filter": {
+          "status": "status {value}",
+          "market": "market {value}",
+          "assignee": "assignee {value}",
+          "separator": ", "
+        },
+        "currencyTotal": "{currency} total",
+        "empty": "No open claims match these filters."
+      }
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard · read-only",
+    "loading": "Loading the dashboard",
+    "loadFailed": "Couldn't load the dashboard.",
+    "filters": {
+      "label": "Dashboard filters",
+      "market": "Market",
+      "line": "Line",
+      "adjuster": "Adjuster",
+      "period": "Period (reported)",
+      "reset": "Reset filters"
+    },
+    "period": {
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "last3Months": "Last 3 months (including this month)",
+      "thisYear": "This year",
+      "option": "{label} ({range})",
+      "range": "{from} – {to}",
+      "reportedIn": "claims reported in {range}"
+    },
+    "markers": {
+      "period": "ⓟ",
+      "periodHelp": "Uses the period filter",
+      "approximate": "ⓘ"
+    },
+    "operations": "Operations",
+    "money": {
+      "title": "Money · per currency · never added together",
+      "show": "Show",
+      "outstanding": "Outstanding",
+      "paid": "Paid",
+      "incurred": "Incurred",
+      "marketLine": "{market} {line}",
+      "marketLineHeading": "Market and line",
+      "total": "Total",
+      "waiting": "Waiting to be sent",
+      "waitingCount": {
+        "one": "{count} payment",
+        "other": "{count} payments"
+      },
+      "waitingAmount": "Amount waiting to be sent",
+      "failed": "Failed, claims reported in {range}",
+      "tile": "{currency}",
+      "expandLabel": "{currency}: show the breakdown",
+      "noLines": "No open claims"
+    },
+    "workload": {
+      "title": "Workload",
+      "open": "Open claims",
+      "unassignedLodged": "Unassigned Lodged",
+      "flagsTitle": "Flags (open)",
+      "perAdjusterTitle": "Per adjuster",
+      "perAdjuster": "{open} open · {flagged} flagged",
+      "noAdjusters": "No open claims are assigned."
+    },
+    "ageing": {
+      "title": "Ageing (open)",
+      "range": "{from}–{to} days",
+      "open": "{from}+ days",
+      "oldest": "Oldest open claim",
+      "oldestAge": {
+        "one": "{claimNumber} · {count} day",
+        "other": "{claimNumber} · {count} days"
+      },
+      "noOpen": "No open claims."
+    },
+    "serviceLevels": {
+      "title": "Service levels",
+      "pickUp": "Pick-up within 48 hours",
+      "pastDeadline": "Claims now past the pick-up deadline",
+      "followUpsOverdue": "Follow-ups overdue",
+      "inOpen": "IN open claims {days}+ days since report (approximate)",
+      "inNote": "Counts days since report. The real 30-day clock starts at the final survey report or last necessary document, which is not recorded."
+    },
+    "rate": {
+      "value": "{percent}% · {numerator} of {denominator}",
+      "none": "No claims · {numerator} of {denominator}"
+    },
+    "quality": {
+      "title": "Quality · claims reported in {range}",
+      "reopenRate": "Reopen rate",
+      "reopenRateValue": "{percent}% · {numerator} of {denominator} claims",
+      "reopens": "Reopens: {count}",
+      "reopenList": "Reopened claims",
+      "reopenOn": "{claimNumber} · {date}",
+      "showAll": "Show all {count} reopens",
+      "showFewer": "Show only the newest 5",
+      "note": "Every reopen counts, including late invoice and closed in error.",
+      "outcomes": "Outcome mix",
+      "average": "Average days from report to close",
+      "averageValue": {
+        "one": "{days} days · {count} claim",
+        "other": "{days} days · {count} claims"
+      },
+      "averageNone": "No closed claims"
+    }
+  },
+  "exposure": {
+    "loadFailed": "Couldn't load the exposure summary."
+  },
+  "transfer": {
+    "title": "Simulated transfer · {claimNumber}",
+    "back": "Back to {claimNumber} · Payments",
+    "banner": "SIMULATED — no real money moves. Payee accounts are fictional and masked. No bank details are collected.",
+    "loading": "Loading the waiting payments",
+    "loadFailed": "Couldn't load the claim.",
+    "empty": "No payments are waiting to be sent.",
+    "notAssignee": "Only {assignee} can send payments on this claim.",
+    "closed": "This claim is closed. Reopen it first.",
+    "card": {
+      "title": "Payment #{number} · {costType}",
+      "payee": "Payee",
+      "account": "Account",
+      "gross": "Gross",
+      "excess": "Excess applied",
+      "net": "Net to pay",
+      "requested": "Requested {dateTime}",
+      "retryOf": "Retry of payment #{number}",
+      "send": "Send payment",
+      "cancel": "Cancel payment…",
+      "demoControl": "DEMO CONTROL",
+      "simulateRejection": "Simulate bank rejection (demo)",
+      "confirmed": "Confirmed · {reference} · {dateTime}",
+      "confirmedWithAdvice": "Confirmed · {reference} · {dateTime} · payment advice recorded",
+      "failed": "Failed · Simulated rejection",
+      "retry": "Retry…"
+    }
+  },
+  "approvals": {
+    "title": "Payments awaiting approval",
+    "intro": "Payments at or above the threshold for their currency, on their own or with the claim's paid and committed total. Oldest request first.",
+    "empty": "No payments are awaiting approval.",
+    "caption": "Payments awaiting approval",
+    "loadFailed": "The payments awaiting approval could not be loaded.",
+    "column": {
+      "claim": "Claim",
+      "payment": "Payment",
+      "market": "Market",
+      "costType": "Cost type",
+      "payee": "Payee",
+      "net": "Net",
+      "trigger": "Why approval is needed",
+      "requestedBy": "Requested by",
+      "requestedAt": "Requested (UTC)",
+      "actions": "Actions"
+    },
+    "trigger": {
+      "PaymentAmount": "Payment at or above {threshold}",
+      "ClaimTotal": "Claim paid and committed total reaches {threshold}"
+    },
+    "paymentNumber": "#{number}",
+    "approve": "Approve",
+    "reject": "Reject…",
+    "rowLabel": "payment #{number} on {claimNumber}",
+    "dialog": {
+      "approve": {
+        "title": "Approve payment #{number}",
+        "summary": "Approve payment #{number} on {claimNumber}: net {net} to {payee}. Threshold in force {threshold}. The assignee can then send it.",
+        "summaryNoThreshold": "Approve payment #{number} on {claimNumber}: net {net} to {payee}. The assignee can then send it.",
+        "keep": "Keep waiting",
+        "confirm": "Approve payment",
+        "busy": "Saving…"
+      },
+      "reject": {
+        "title": "Reject payment #{number}",
+        "summary": "Rejecting is final. It frees net {net}.",
+        "summaryWithExcess": "Rejecting is final. It frees net {net} and excess {excess}.",
+        "reason": "Reason",
+        "keep": "Keep waiting",
+        "confirm": "Reject payment",
+        "busy": "Saving…"
+      }
+    }
+  }
+}

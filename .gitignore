@@ -15,3 +15,16 @@ storage/
 appsettings.Development.local.json
 .env
 .claude/settings.local.json
+# Engineer agent worktrees (temporary full repo copies)
+.claude/worktrees/
+# Built SPA, test output, local config and key material (SEC-17)
+src/backend/ProtectYou.Api/wwwroot/
+appsettings.*.local.json
+.env.*
+*.pfx
+*.pem
+*.key
+TestResults/
+artifacts/
+__pycache__/
+*.pyc

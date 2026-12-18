@@ -1,6 +1,6 @@
 # ADR-0014: Continuous integration on GitHub Actions with a PostgreSQL service container
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate.
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** product owner (the decision to have CI, SEC-OQ-1 in 00-system-design-notes.md §7); solution-architect (shape).
 - **Related:** B7, K4, NFR-17; SEC-14, SEC-OQ-1; design.md HLD-4 "Continuous integration", HLD-8.2, HLD-8.3; ADR-0007, ADR-0013.
 

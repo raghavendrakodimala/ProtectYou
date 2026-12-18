@@ -1,0 +1,519 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Error messages (LLD-2.7 "Resource keys and arguments", LLD-2.11 "Resource families and files"; H52, HLD-6.15, ADR-0015).
+  Neutral resources = English (NeutralLanguage en), the English text of record of LLD-2.7, character for character.
+  Read through ApiText in the request UI culture, falling back along the culture chain to these entries.
+  Keys: <CODE>.Title, <CODE>.Detail[.<Variant>], Value.<EnumType>.<Value>, VALIDATION_FAILED.Field[.<field>].<Rule>.
+  Placeholders: {name} or {name:spec}, filled by TemplateFormatter (single pass); names = the descriptor's argument names.
+  Stretch codes are added by their stretch tasks (LD-18).
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="VALIDATION_FAILED.Title" xml:space="preserve">
+    <value>Invalid request</value>
+    <comment>ProblemDetails.title of VALIDATION_FAILED (LLD-2.7, producer A).</comment>
+  </data>
+  <data name="VALIDATION_FAILED.Detail" xml:space="preserve">
+    <value>The request is incomplete or malformed.</value>
+    <comment>ProblemDetails.detail of VALIDATION_FAILED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="IDEMPOTENCY_KEY_REQUIRED.Title" xml:space="preserve">
+    <value>Request key missing</value>
+    <comment>ProblemDetails.title of IDEMPOTENCY_KEY_REQUIRED (LLD-2.7, producer A).</comment>
+  </data>
+  <data name="IDEMPOTENCY_KEY_REQUIRED.Detail" xml:space="preserve">
+    <value>This request needs an Idempotency-Key header.</value>
+    <comment>ProblemDetails.detail of IDEMPOTENCY_KEY_REQUIRED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="UNAUTHENTICATED.Title" xml:space="preserve">
+    <value>Not signed in</value>
+    <comment>ProblemDetails.title of UNAUTHENTICATED (LLD-2.7, producer A).</comment>
+  </data>
+  <data name="UNAUTHENTICATED.Detail" xml:space="preserve">
+    <value>Your session has ended. Sign in again.</value>
+    <comment>ProblemDetails.detail of UNAUTHENTICATED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="SIGN_IN_FAILED.Title" xml:space="preserve">
+    <value>Sign-in failed</value>
+    <comment>ProblemDetails.title of SIGN_IN_FAILED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="SIGN_IN_FAILED.Detail" xml:space="preserve">
+    <value>Sign-in failed. Check your details and try again.</value>
+    <comment>ProblemDetails.detail of SIGN_IN_FAILED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="ROLE_NOT_PERMITTED.Title" xml:space="preserve">
+    <value>View-only access</value>
+    <comment>ProblemDetails.title of ROLE_NOT_PERMITTED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="ROLE_NOT_PERMITTED.Detail" xml:space="preserve">
+    <value>Claims Managers have view-only access.</value>
+    <comment>ProblemDetails.detail of ROLE_NOT_PERMITTED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="MANAGER_ONLY.Title" xml:space="preserve">
+    <value>Claims Manager only</value>
+    <comment>ProblemDetails.title of MANAGER_ONLY (LLD-2.7, producer A).</comment>
+  </data>
+  <data name="MANAGER_ONLY.Detail" xml:space="preserve">
+    <value>This page is for the Claims Manager.</value>
+    <comment>ProblemDetails.detail of MANAGER_ONLY (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="NOT_ASSIGNEE.Title" xml:space="preserve">
+    <value>Not the assignee</value>
+    <comment>ProblemDetails.title of NOT_ASSIGNEE (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="NOT_ASSIGNEE.Detail" xml:space="preserve">
+    <value>Only {assignee} can do this. You can take over the claim with a reason, or add notes, messages and documents.</value>
+    <comment>ProblemDetails.detail of NOT_ASSIGNEE (LLD-2.7 English text of record). Args: assignee (Text).</comment>
+  </data>
+  <data name="ROUTE_NOT_FOUND.Title" xml:space="preserve">
+    <value>Not found</value>
+    <comment>ProblemDetails.title of ROUTE_NOT_FOUND (LLD-2.7, producer A).</comment>
+  </data>
+  <data name="ROUTE_NOT_FOUND.Detail" xml:space="preserve">
+    <value>There is no such address.</value>
+    <comment>ProblemDetails.detail of ROUTE_NOT_FOUND (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="CLAIM_NOT_FOUND.Title" xml:space="preserve">
+    <value>Claim not found</value>
+    <comment>ProblemDetails.title of CLAIM_NOT_FOUND (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="CLAIM_NOT_FOUND.Detail" xml:space="preserve">
+    <value>No claim has the number {claimNumber}.</value>
+    <comment>ProblemDetails.detail of CLAIM_NOT_FOUND (LLD-2.7 English text of record). Args: claimNumber (Text).</comment>
+  </data>
+  <data name="CLAIM_NOT_FOUND.Detail.RouteConstraint" xml:space="preserve">
+    <value>No claim has this number.</value>
+    <comment>Variant RouteConstraint of CLAIM_NOT_FOUND (LLD-2.7). Producer A (/api fallback); the value is never echoed (SEC-11).</comment>
+  </data>
+  <data name="PAYMENT_NOT_FOUND.Title" xml:space="preserve">
+    <value>Payment not found</value>
+    <comment>ProblemDetails.title of PAYMENT_NOT_FOUND (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="PAYMENT_NOT_FOUND.Detail" xml:space="preserve">
+    <value>This claim has no payment #{paymentNumber}.</value>
+    <comment>ProblemDetails.detail of PAYMENT_NOT_FOUND (LLD-2.7 English text of record). Args: paymentNumber (Number).</comment>
+  </data>
+  <data name="DOCUMENT_NOT_FOUND.Title" xml:space="preserve">
+    <value>Document not found</value>
+    <comment>ProblemDetails.title of DOCUMENT_NOT_FOUND (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="DOCUMENT_NOT_FOUND.Detail" xml:space="preserve">
+    <value>This document is not on this claim.</value>
+    <comment>ProblemDetails.detail of DOCUMENT_NOT_FOUND (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="LETTER_NOT_FOUND.Title" xml:space="preserve">
+    <value>Letter not found</value>
+    <comment>ProblemDetails.title of LETTER_NOT_FOUND (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="LETTER_NOT_FOUND.Detail" xml:space="preserve">
+    <value>This letter is not on this claim.</value>
+    <comment>ProblemDetails.detail of LETTER_NOT_FOUND (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="INVALID_TRANSITION.Title" xml:space="preserve">
+    <value>Step not allowed</value>
+    <comment>ProblemDetails.title of INVALID_TRANSITION (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="INVALID_TRANSITION.Detail" xml:space="preserve">
+    <value>That step isn't allowed from {status}.</value>
+    <comment>ProblemDetails.detail of INVALID_TRANSITION (LLD-2.7 English text of record). Args: status (Enum ClaimStatus, Value.ClaimStatus.*).</comment>
+  </data>
+  <data name="CLAIM_CLOSED.Title" xml:space="preserve">
+    <value>Claim closed</value>
+    <comment>ProblemDetails.title of CLAIM_CLOSED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="CLAIM_CLOSED.Detail" xml:space="preserve">
+    <value>This claim is closed. Reopen it first.</value>
+    <comment>ProblemDetails.detail of CLAIM_CLOSED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="PAYMENT_PENDING.Title" xml:space="preserve">
+    <value>Payment waiting</value>
+    <comment>ProblemDetails.title of PAYMENT_PENDING (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="PAYMENT_PENDING.Detail" xml:space="preserve">
+    <value>A payment is waiting. Send or cancel it first.</value>
+    <comment>ProblemDetails.detail of PAYMENT_PENDING (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="INDEMNITY_BEFORE_APPROVAL.Title" xml:space="preserve">
+    <value>Claim not approved</value>
+    <comment>ProblemDetails.title of INDEMNITY_BEFORE_APPROVAL (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="INDEMNITY_BEFORE_APPROVAL.Detail" xml:space="preserve">
+    <value>Indemnity can be paid only on an approved claim.</value>
+    <comment>ProblemDetails.detail of INDEMNITY_BEFORE_APPROVAL (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="TAKE_OVER_NOT_ALLOWED.Title" xml:space="preserve">
+    <value>Taking over not allowed</value>
+    <comment>ProblemDetails.title of TAKE_OVER_NOT_ALLOWED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="TAKE_OVER_NOT_ALLOWED.Detail" xml:space="preserve">
+    <value>Only an open claim assigned to someone else can be taken over.</value>
+    <comment>ProblemDetails.detail of TAKE_OVER_NOT_ALLOWED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="PAYMENT_INVALID_TRANSITION.Title" xml:space="preserve">
+    <value>Payment step not allowed</value>
+    <comment>ProblemDetails.title of PAYMENT_INVALID_TRANSITION (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="PAYMENT_INVALID_TRANSITION.Detail" xml:space="preserve">
+    <value>That step isn't allowed for a payment that is {paymentStatus}.</value>
+    <comment>ProblemDetails.detail of PAYMENT_INVALID_TRANSITION (LLD-2.7 English text of record). Args: paymentStatus (Enum PaymentStatus, Value.PaymentStatus.*).</comment>
+  </data>
+  <data name="PAYMENT_INVALID_TRANSITION.Detail.Final" xml:space="preserve">
+    <value>That step isn't allowed for a payment that is {paymentStatus}. Confirmed, failed and cancelled payments are final.</value>
+    <comment>Variant Final of PAYMENT_INVALID_TRANSITION (LLD-2.7). Args: paymentStatus (Enum PaymentStatus).</comment>
+  </data>
+  <data name="STALE_VERSION.Title" xml:space="preserve">
+    <value>Claim has changed</value>
+    <comment>ProblemDetails.title of STALE_VERSION (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="STALE_VERSION.Detail" xml:space="preserve">
+    <value>Updated by {displayName} at {changedAt:time} UTC. Review the changes and try again.</value>
+    <comment>ProblemDetails.detail of STALE_VERSION (LLD-2.7 English text of record). Args: displayName (Text), changedAt (Instant, time).</comment>
+  </data>
+  <data name="STALE_VERSION.Detail.OwnSend" xml:space="preserve">
+    <value>This payment was already sent by you at {sentAt:time} UTC. No second payment was made. Refresh to see it.</value>
+    <comment>Variant OwnSend of STALE_VERSION (LLD-2.7). Args: sentAt (Instant, time).</comment>
+  </data>
+  <data name="DOCUMENT_TOO_LARGE.Title" xml:space="preserve">
+    <value>File not accepted</value>
+    <comment>ProblemDetails.title of DOCUMENT_TOO_LARGE (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="DOCUMENT_TOO_LARGE.Detail" xml:space="preserve">
+    <value>Only PDF, JPG or PNG up to 10 MB.</value>
+    <comment>ProblemDetails.detail of DOCUMENT_TOO_LARGE (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="REQUEST_TOO_LARGE.Title" xml:space="preserve">
+    <value>Request too large</value>
+    <comment>ProblemDetails.title of REQUEST_TOO_LARGE (LLD-2.7, producer A).</comment>
+  </data>
+  <data name="REQUEST_TOO_LARGE.Detail" xml:space="preserve">
+    <value>This request is too large.</value>
+    <comment>ProblemDetails.detail of REQUEST_TOO_LARGE (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="DOCUMENT_TYPE_NOT_ALLOWED.Title" xml:space="preserve">
+    <value>File not accepted</value>
+    <comment>ProblemDetails.title of DOCUMENT_TYPE_NOT_ALLOWED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="DOCUMENT_TYPE_NOT_ALLOWED.Detail" xml:space="preserve">
+    <value>Only PDF, JPG or PNG up to 10 MB.</value>
+    <comment>ProblemDetails.detail of DOCUMENT_TYPE_NOT_ALLOWED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="COVERAGE_OVERRIDE_REQUIRED.Title" xml:space="preserve">
+    <value>Override reason required</value>
+    <comment>ProblemDetails.title of COVERAGE_OVERRIDE_REQUIRED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="COVERAGE_OVERRIDE_REQUIRED.Detail" xml:space="preserve">
+    <value>Cover alert: give an override reason to approve.</value>
+    <comment>ProblemDetails.detail of COVERAGE_OVERRIDE_REQUIRED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="INDEMNITY_OUTSTANDING_REQUIRED.Title" xml:space="preserve">
+    <value>Indemnity reserve required</value>
+    <comment>ProblemDetails.title of INDEMNITY_OUTSTANDING_REQUIRED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="INDEMNITY_OUTSTANDING_REQUIRED.Detail" xml:space="preserve">
+    <value>Set an Indemnity reserve above what is already paid first.</value>
+    <comment>ProblemDetails.detail of INDEMNITY_OUTSTANDING_REQUIRED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="PAYMENT_EXCEEDS_OUTSTANDING.Title" xml:space="preserve">
+    <value>Payment above available to pay</value>
+    <comment>ProblemDetails.title of PAYMENT_EXCEEDS_OUTSTANDING (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="PAYMENT_EXCEEDS_OUTSTANDING.Detail" xml:space="preserve">
+    <value>Gross {gross} − excess {excess} = net {net}. Net exceeds available to pay ({available}). Raise the reserve first.</value>
+    <comment>ProblemDetails.detail of PAYMENT_EXCEEDS_OUTSTANDING (LLD-2.7 English text of record). Args: gross, excess, net, available (Amount).</comment>
+  </data>
+  <data name="PAYMENT_AMOUNT_NOT_POSITIVE.Title" xml:space="preserve">
+    <value>Amount not above zero</value>
+    <comment>ProblemDetails.title of PAYMENT_AMOUNT_NOT_POSITIVE (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="PAYMENT_AMOUNT_NOT_POSITIVE.Detail" xml:space="preserve">
+    <value>The amount must be more than zero.</value>
+    <comment>ProblemDetails.detail of PAYMENT_AMOUNT_NOT_POSITIVE (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="PAYMENT_WITHIN_EXCESS.Title" xml:space="preserve">
+    <value>Absorbed by the excess</value>
+    <comment>ProblemDetails.title of PAYMENT_WITHIN_EXCESS (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="PAYMENT_WITHIN_EXCESS.Detail" xml:space="preserve">
+    <value>This amount is absorbed by the policy excess.</value>
+    <comment>ProblemDetails.detail of PAYMENT_WITHIN_EXCESS (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="PAYEE_NOT_ALLOWED.Title" xml:space="preserve">
+    <value>Payee not allowed</value>
+    <comment>ProblemDetails.title of PAYEE_NOT_ALLOWED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="PAYEE_NOT_ALLOWED.Detail" xml:space="preserve">
+    <value>Indemnity goes to the claimant or a repairer; Expense to a vendor, in {market}.</value>
+    <comment>ProblemDetails.detail of PAYEE_NOT_ALLOWED (LLD-2.7 English text of record). Args: market (Code).</comment>
+  </data>
+  <data name="AMOUNT_INVALID.Title" xml:space="preserve">
+    <value>Amount format not valid</value>
+    <comment>ProblemDetails.title of AMOUNT_INVALID (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="AMOUNT_INVALID.Detail" xml:space="preserve">
+    <value>Amounts on this claim are in {currency} with {minorUnits} decimals.</value>
+    <comment>ProblemDetails.detail of AMOUNT_INVALID (LLD-2.7 English text of record). Args: currency (Code), minorUnits (Number).</comment>
+  </data>
+  <data name="RESERVE_BELOW_FLOOR.Title" xml:space="preserve">
+    <value>Reserve too low</value>
+    <comment>ProblemDetails.title of RESERVE_BELOW_FLOOR (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="RESERVE_BELOW_FLOOR.Detail" xml:space="preserve">
+    <value>The reserve can't be lower than paid and waiting payments ({floor}).</value>
+    <comment>ProblemDetails.detail of RESERVE_BELOW_FLOOR (LLD-2.7 English text of record). Args: floor (Amount).</comment>
+  </data>
+  <data name="OUTSIDE_POLICY_PERIOD_NOT_ALLOWED.Title" xml:space="preserve">
+    <value>Decline reason not allowed</value>
+    <comment>ProblemDetails.title of OUTSIDE_POLICY_PERIOD_NOT_ALLOWED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="OUTSIDE_POLICY_PERIOD_NOT_ALLOWED.Detail" xml:space="preserve">
+    <value>Outside policy period can be chosen only when a coverage alert is active.</value>
+    <comment>ProblemDetails.detail of OUTSIDE_POLICY_PERIOD_NOT_ALLOWED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="DECLINE_REASON_NOT_ALLOWED_IN_MARKET.Title" xml:space="preserve">
+    <value>Decline reason not allowed in this market</value>
+    <comment>ProblemDetails.title of DECLINE_REASON_NOT_ALLOWED_IN_MARKET (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="DECLINE_REASON_NOT_ALLOWED_IN_MARKET.Detail" xml:space="preserve">
+    <value>On India claims, decide on the facts available; 'Information not provided' can't be used.</value>
+    <comment>ProblemDetails.detail of DECLINE_REASON_NOT_ALLOWED_IN_MARKET (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="DECLINE_DETAILS_REQUIRED.Title" xml:space="preserve">
+    <value>Decline details required</value>
+    <comment>ProblemDetails.title of DECLINE_DETAILS_REQUIRED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="DECLINE_DETAILS_REQUIRED.Detail" xml:space="preserve">
+    <value>Choose a decline reason and write the explanation for the customer.</value>
+    <comment>ProblemDetails.detail of DECLINE_DETAILS_REQUIRED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="OUTCOME_MISMATCH.Title" xml:space="preserve">
+    <value>Outcome doesn't match payments</value>
+    <comment>ProblemDetails.title of OUTCOME_MISMATCH (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="OUTCOME_MISMATCH.Detail" xml:space="preserve">
+    <value>This outcome doesn't match the payments on the claim.</value>
+    <comment>ProblemDetails.detail of OUTCOME_MISMATCH (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="DUPLICATE_ORIGINAL_INVALID.Title" xml:space="preserve">
+    <value>Original claim not valid</value>
+    <comment>ProblemDetails.title of DUPLICATE_ORIGINAL_INVALID (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="DUPLICATE_ORIGINAL_INVALID.Detail" xml:space="preserve">
+    <value>The original must be another claim on the same policy, not itself a duplicate.</value>
+    <comment>ProblemDetails.detail of DUPLICATE_ORIGINAL_INVALID (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="REASON_LENGTH_INVALID.Title" xml:space="preserve">
+    <value>Reason length not valid</value>
+    <comment>ProblemDetails.title of REASON_LENGTH_INVALID (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="REASON_LENGTH_INVALID.Detail" xml:space="preserve">
+    <value>Give a reason of {min}–{max} characters.</value>
+    <comment>ProblemDetails.detail of REASON_LENGTH_INVALID (LLD-2.7 English text of record). Args: min, max (Number).</comment>
+  </data>
+  <data name="FOLLOW_UP_DATE_IN_PAST.Title" xml:space="preserve">
+    <value>Follow-up date in the past</value>
+    <comment>ProblemDetails.title of FOLLOW_UP_DATE_IN_PAST (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="FOLLOW_UP_DATE_IN_PAST.Detail" xml:space="preserve">
+    <value>The follow-up date must be today or later.</value>
+    <comment>ProblemDetails.detail of FOLLOW_UP_DATE_IN_PAST (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="TEXT_LENGTH_INVALID.Title" xml:space="preserve">
+    <value>Text length not valid</value>
+    <comment>ProblemDetails.title of TEXT_LENGTH_INVALID (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="TEXT_LENGTH_INVALID.Detail" xml:space="preserve">
+    <value>Write {min}–{max} characters.</value>
+    <comment>ProblemDetails.detail of TEXT_LENGTH_INVALID (LLD-2.7 English text of record). Args: min, max (Number).</comment>
+  </data>
+  <data name="RECIPIENT_NOT_ALLOWED.Title" xml:space="preserve">
+    <value>Recipient not allowed</value>
+    <comment>ProblemDetails.title of RECIPIENT_NOT_ALLOWED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="RECIPIENT_NOT_ALLOWED.Detail" xml:space="preserve">
+    <value>Choose a partner repairer in {market}.</value>
+    <comment>ProblemDetails.detail of RECIPIENT_NOT_ALLOWED (LLD-2.7 English text of record). Args: market (Code).</comment>
+  </data>
+  <data name="RECIPIENT_NOT_ALLOWED.Detail.Vendor" xml:space="preserve">
+    <value>Choose a partner repairer in {market}. Vendors can't receive messages.</value>
+    <comment>Variant Vendor of RECIPIENT_NOT_ALLOWED (LLD-2.7). Args: market (Code).</comment>
+  </data>
+  <data name="MESSAGE_DOCUMENT_LIMIT_EXCEEDED.Title" xml:space="preserve">
+    <value>Too many documents</value>
+    <comment>ProblemDetails.title of MESSAGE_DOCUMENT_LIMIT_EXCEEDED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="MESSAGE_DOCUMENT_LIMIT_EXCEEDED.Detail" xml:space="preserve">
+    <value>Attach up to {maxDocuments} documents per message.</value>
+    <comment>ProblemDetails.detail of MESSAGE_DOCUMENT_LIMIT_EXCEEDED (LLD-2.7 English text of record). Args: maxDocuments (Number).</comment>
+  </data>
+  <data name="RETRY_TARGET_INVALID.Title" xml:space="preserve">
+    <value>Retry not available</value>
+    <comment>ProblemDetails.title of RETRY_TARGET_INVALID (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="RETRY_TARGET_INVALID.Detail" xml:space="preserve">
+    <value>Retry is only available on a failed payment that has not been retried. Request a new payment instead.</value>
+    <comment>ProblemDetails.detail of RETRY_TARGET_INVALID (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="CLAIM_NUMBER_CONFIRMATION_REQUIRED.Title" xml:space="preserve">
+    <value>Claim number not confirmed</value>
+    <comment>ProblemDetails.title of CLAIM_NUMBER_CONFIRMATION_REQUIRED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="CLAIM_NUMBER_CONFIRMATION_REQUIRED.Detail" xml:space="preserve">
+    <value>Confirm the claim number to attach.</value>
+    <comment>ProblemDetails.detail of CLAIM_NUMBER_CONFIRMATION_REQUIRED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="RETRY_INDEMNITY_NOT_APPROVED.Detail" xml:space="preserve">
+    <value>Indemnity can be paid only on an approved claim. Approve the claim again to retry.</value>
+    <comment>ProblemDetails.detail of RETRY_INDEMNITY_NOT_APPROVED (LLD-2.7 English text of record). Display text, never a ProblemDetails (no title): PaymentSummaryDto.retryUnavailableReason.</comment>
+  </data>
+  <data name="IDEMPOTENCY_KEY_REUSED.Title" xml:space="preserve">
+    <value>Request key reused</value>
+    <comment>ProblemDetails.title of IDEMPOTENCY_KEY_REUSED (LLD-2.7, producer A).</comment>
+  </data>
+  <data name="IDEMPOTENCY_KEY_REUSED.Detail" xml:space="preserve">
+    <value>This request key was already used for a different request.</value>
+    <comment>ProblemDetails.detail of IDEMPOTENCY_KEY_REUSED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="IF_MATCH_REQUIRED.Title" xml:space="preserve">
+    <value>Claim version required</value>
+    <comment>ProblemDetails.title of IF_MATCH_REQUIRED (LLD-2.7, producer A).</comment>
+  </data>
+  <data name="IF_MATCH_REQUIRED.Detail" xml:space="preserve">
+    <value>This change needs the claim version it was based on. Reload the claim and try again.</value>
+    <comment>ProblemDetails.detail of IF_MATCH_REQUIRED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="RATE_LIMITED.Title" xml:space="preserve">
+    <value>Too many requests</value>
+    <comment>ProblemDetails.title of RATE_LIMITED (LLD-2.7, producer A).</comment>
+  </data>
+  <data name="RATE_LIMITED.Detail" xml:space="preserve">
+    <value>You have sent too many requests in a short time. Nothing was changed. Wait a moment and try again.</value>
+    <comment>ProblemDetails.detail of RATE_LIMITED (LLD-2.7 English text of record). 429, PQ-H54-1; Retry-After is a header, no extension member.</comment>
+  </data>
+  <data name="INTERNAL_ERROR.Title" xml:space="preserve">
+    <value>Unexpected error</value>
+    <comment>ProblemDetails.title of INTERNAL_ERROR (LLD-2.7, producer A).</comment>
+  </data>
+  <data name="INTERNAL_ERROR.Detail" xml:space="preserve">
+    <value>Something went wrong. Try again.</value>
+    <comment>ProblemDetails.detail of INTERNAL_ERROR (LLD-2.7 English text of record). Also the last fallback of every lookup (LLD-2.11).</comment>
+  </data>
+  <data name="REQUEST_TIMEOUT.Title" xml:space="preserve">
+    <value>Request took too long</value>
+    <comment>ProblemDetails.title of REQUEST_TIMEOUT (LLD-2.7, producer A).</comment>
+  </data>
+  <data name="REQUEST_TIMEOUT.Detail" xml:space="preserve">
+    <value>The request took too long to finish. It may not have been saved: use Check again before trying anything else.</value>
+    <comment>ProblemDetails.detail of REQUEST_TIMEOUT (LLD-2.7 English text of record). 504, PQ-H54-1.</comment>
+  </data>
+  <data name="Value.ClaimStatus.Lodged" xml:space="preserve">
+    <value>Lodged</value>
+    <comment>Value name (LD-26): English text = the enum name.</comment>
+  </data>
+  <data name="Value.ClaimStatus.InAssessment" xml:space="preserve">
+    <value>InAssessment</value>
+    <comment>Value name (LD-26): English text = the enum name.</comment>
+  </data>
+  <data name="Value.ClaimStatus.AwaitingInformation" xml:space="preserve">
+    <value>AwaitingInformation</value>
+    <comment>Value name (LD-26): English text = the enum name.</comment>
+  </data>
+  <data name="Value.ClaimStatus.Approved" xml:space="preserve">
+    <value>Approved</value>
+    <comment>Value name (LD-26): English text = the enum name.</comment>
+  </data>
+  <data name="Value.ClaimStatus.Closed" xml:space="preserve">
+    <value>Closed</value>
+    <comment>Value name (LD-26): English text = the enum name.</comment>
+  </data>
+  <data name="Value.PaymentStatus.Requested" xml:space="preserve">
+    <value>Requested</value>
+    <comment>Value name (LD-26): English text = the enum name.</comment>
+  </data>
+  <data name="Value.PaymentStatus.Confirmed" xml:space="preserve">
+    <value>Confirmed</value>
+    <comment>Value name (LD-26): English text = the enum name.</comment>
+  </data>
+  <data name="Value.PaymentStatus.Failed" xml:space="preserve">
+    <value>Failed</value>
+    <comment>Value name (LD-26): English text = the enum name.</comment>
+  </data>
+  <data name="Value.PaymentStatus.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+    <comment>Value name (LD-26): English text = the enum name.</comment>
+  </data>
+  <data name="VALIDATION_FAILED.Field.followUpDate.Required" xml:space="preserve">
+    <value>A follow-up date is required.</value>
+    <comment>Field override (AC-17.2). Never echoes input (SEC-11).</comment>
+  </data>
+  <data name="VALIDATION_FAILED.Field.documentType.Required" xml:space="preserve">
+    <value>Choose a document type.</value>
+    <comment>Field override (AC-43.2). Never echoes input (SEC-11).</comment>
+  </data>
+  <data name="VALIDATION_FAILED.Field.Required" xml:space="preserve">
+    <value>A value is required.</value>
+    <comment>Generic field message for rule token Required (ValidationRules).</comment>
+  </data>
+  <data name="VALIDATION_FAILED.Field.Invalid" xml:space="preserve">
+    <value>This value isn't valid.</value>
+    <comment>Generic field message for rule token Invalid (ValidationRules).</comment>
+  </data>
+  <data name="VALIDATION_FAILED.Field.TooLong" xml:space="preserve">
+    <value>This value is too long.</value>
+    <comment>Generic field message for rule token TooLong (ValidationRules).</comment>
+  </data>
+  <data name="VALIDATION_FAILED.Field.Unexpected" xml:space="preserve">
+    <value>This field isn't recognised.</value>
+    <comment>Generic field message for rule token Unexpected (ValidationRules).</comment>
+  </data>
+  <data name="NOT_PERMITTED_TO_APPROVE.Title" xml:space="preserve">
+    <value>Decision not permitted</value>
+    <comment>ProblemDetails.title of NOT_PERMITTED_TO_APPROVE (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="NOT_PERMITTED_TO_APPROVE.Detail" xml:space="preserve">
+    <value>Only the Claims Manager can approve or reject a payment.</value>
+    <comment>ProblemDetails.detail of NOT_PERMITTED_TO_APPROVE (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="APPROVAL_REQUIRED.Title" xml:space="preserve">
+    <value>Approval required</value>
+    <comment>ProblemDetails.title of APPROVAL_REQUIRED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="APPROVAL_REQUIRED.Detail" xml:space="preserve">
+    <value>This payment is awaiting approval by the Claims Manager. It can be sent once approved.</value>
+    <comment>ProblemDetails.detail of APPROVAL_REQUIRED (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="PAYMENT_NOT_AWAITING_APPROVAL.Title" xml:space="preserve">
+    <value>Payment not awaiting approval</value>
+    <comment>ProblemDetails.title of PAYMENT_NOT_AWAITING_APPROVAL (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="PAYMENT_NOT_AWAITING_APPROVAL.Detail" xml:space="preserve">
+    <value>This payment is not awaiting approval.</value>
+    <comment>ProblemDetails.detail of PAYMENT_NOT_AWAITING_APPROVAL (LLD-2.7 English text of record).</comment>
+  </data>
+  <data name="REJECT_REASON_REQUIRED.Title" xml:space="preserve">
+    <value>Rejection reason required</value>
+    <comment>ProblemDetails.title of REJECT_REASON_REQUIRED (LLD-2.7, producer D).</comment>
+  </data>
+  <data name="REJECT_REASON_REQUIRED.Detail" xml:space="preserve">
+    <value>Give a reason of {min}–{max} characters to reject this payment.</value>
+    <comment>ProblemDetails.detail of REJECT_REASON_REQUIRED (LLD-2.7 English text of record). Args: min, max (Number).</comment>
+  </data>
+  <data name="Value.PaymentStatus.Authorised" xml:space="preserve">
+    <value>Authorised</value>
+    <comment>Value name (LD-26): English text = the enum name.</comment>
+  </data>
+  <data name="Value.PaymentStatus.Rejected" xml:space="preserve">
+    <value>Rejected</value>
+    <comment>Value name (LD-26): English text = the enum name.</comment>
+  </data>
+</root>

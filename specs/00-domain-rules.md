@@ -14,7 +14,7 @@ This is the binding list of **insurance business rules** for the Claims Workbenc
 | Item | Meaning |
 |---|---|
 | `DOM-nn` | A business rule (DOM-01…DOM-107). IDs are stable and never renumbered. |
-| `Hnn` | A product owner decision (H1–H51), listed in §9. |
+| `Hnn` | A product owner decision (H1–H52). Business decisions are listed in §9; technical ones (such as H52, no hard-coded user-displayed text) are in 00-system-design-notes.md §2. |
 | `Bnn` | A statement in the brief (B1–B25), quoted in Appendix A. |
 | `Snn` / `Rnn` | A known gap (§6) / a business risk (§7). |
 | **[BRIEF]** | Stated in the brief. |
@@ -806,7 +806,7 @@ Business decisions in current form. Questions Q1–Q12 from the SME draft are no
 | H50 | Re-closing after a late invoice | A reopened claim that already has Indemnity paid above zero (net, Confirmed) can be approved again without any Indemnity left outstanding; reserve floors still apply and a reserve change is optional. Flag (g) does not apply to such a claim. Avoids a made-up Indemnity reserve just to re-close after paying a late Expense invoice (DOM-81, DOM-36(g), DOM-02, DOM-03). | Yes |
 | H51 | Excess due but not deducted | When a claim has Indemnity paid or waiting (Requested or Confirmed) but its remaining excess is above zero, for example because the payment that took the excess failed or was cancelled after a later payment was requested without excess, the claim shows the warning "Excess {amount} not yet deducted. It comes off the next Indemnity payment or a retry." The close confirmation shows the same warning. Nothing is moved automatically and the warning never blocks closing; the normal closing rules still apply (DOM-88, DOM-91). | Yes |
 
-Project, process and technical decisions (H15–H21 and the technical parts of H7, H14, H24) are in 00-system-design-notes.md.
+Project, process and technical decisions (H15–H21, H52 and the technical parts of H7, H14, H24) are in 00-system-design-notes.md.
 
 ---
 

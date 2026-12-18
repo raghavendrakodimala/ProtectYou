@@ -1,8 +1,9 @@
 # ADR-0012: One configuration seam for per-market business defaults
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate.
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** solution-architect (proposal); product owner (approval).
 - **Related:** H12, H20, H21, [DR] §5, [SDN] §1.12, S10, DOM-16, DOM-69, DOM-102, DOM-103; NFR-15, VN-01…VN-03; design.md HLD-6.6.
+- **Amended by:** ADR-0015 (2026-12-16, H52 and the product owner ruling). Display labels (decline reasons, document types, complaints-body line, reference-date rule label) leave this section and come from resource files keyed by code. `BusinessDefaults` keeps codes, structure and values. A label change, or a new code, needs a rebuild; a value change does not.
 
 ## Context
 

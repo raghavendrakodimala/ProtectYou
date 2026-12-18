@@ -1,0 +1,40 @@
+<Project>
+
+  <!--
+    Central package management (HLD-8.2 dependency envelope, SEC-14 exact pins).
+    One exact version per package; no floating or wildcard versions. Upgrades are deliberate edits.
+    Nothing outside HLD-8.2 may be added here without a solution-architect change to HLD-8.2.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!-- ProtectYou.Infrastructure -->
+  <ItemGroup>
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+  </ItemGroup>
+
+  <!--
+    Design-time only, referenced by ProtectYou.Infrastructure and ProtectYou.Api (HLD-8.2 / HLD-5.3, TA-01).
+    Each PackageReference sets PrivateAssets="all" and the standard IncludeAssets without compile;
+    central management carries only the version, so the asset metadata lives on the references.
+  -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
+  </ItemGroup>
+
+  <!-- ProtectYou.Api -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+  </ItemGroup>
+
+  <!-- Backend tests -->
+  <ItemGroup>
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
+  </ItemGroup>
+
+</Project>

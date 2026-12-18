@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Configuration validation texts (LLD-2.11 "Resource families and files", Configuration messages row; H52, HLD-6.15, ADR-0015).
+  Neutral resources = English (NeutralLanguage en). Read through ConfigurationText with the invariant culture.
+  Keys and argument names: ConfigurationMessageKeys. Placeholders: {name}, filled by TemplateFormatter (single pass).
+  Operator English written by Task T3.01 (ReferenceLabels.Missing by Task T3.01b); arguments are configured codes and numbers only, never a secret or a path.
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BusinessDefaults.CodeMissing" xml:space="preserve">
+    <value>Start-up refused: an entry of {section} has no code. Give every entry a code.</value>
+    <comment>BusinessDefaultsValidator (LLD-4). Args: section.</comment>
+  </data>
+  <data name="BusinessDefaults.CurrencyCodeInvalid" xml:space="preserve">
+    <value>Start-up refused: the currency code '{code}' in BusinessDefaults:Currencies is not three upper-case letters (ISO 4217, for example GBP).</value>
+    <comment>BusinessDefaultsValidator (LLD-4). Args: code.</comment>
+  </data>
+  <data name="BusinessDefaults.CurrencyCodeDuplicate" xml:space="preserve">
+    <value>Start-up refused: the currency code '{code}' is listed more than once in BusinessDefaults:Currencies. List each currency once.</value>
+    <comment>BusinessDefaultsValidator (LLD-4). Args: code.</comment>
+  </data>
+  <data name="BusinessDefaults.CurrencyMinorUnitsOutOfRange" xml:space="preserve">
+    <value>Start-up refused: the currency '{code}' in BusinessDefaults:Currencies has {minorUnits} minor units. Minor units must be between 0 and 4.</value>
+    <comment>BusinessDefaultsValidator (LLD-4). Args: code, minorUnits.</comment>
+  </data>
+  <data name="BusinessDefaults.MarketCodeDuplicate" xml:space="preserve">
+    <value>Start-up refused: the market code '{market}' is listed more than once in BusinessDefaults:Markets. List each market once.</value>
+    <comment>BusinessDefaultsValidator (LLD-4, SA-Q4). Args: market.</comment>
+  </data>
+  <data name="BusinessDefaults.MarketCurrencyUnknown" xml:space="preserve">
+    <value>Start-up refused: the market '{market}' uses the currency '{currency}', which is not listed in BusinessDefaults:Currencies. Add the currency or correct the market.</value>
+    <comment>BusinessDefaultsValidator (LLD-4, SA-Q4). Args: market, currency.</comment>
+  </data>
+  <data name="BusinessDefaults.MarketHoursNotPositive" xml:space="preserve">
+    <value>Start-up refused: {setting} of the market '{market}' in BusinessDefaults:Markets must be more than 0 hours.</value>
+    <comment>BusinessDefaultsValidator (LLD-4). Args: market, setting.</comment>
+  </data>
+  <data name="BusinessDefaults.ReferenceDateRuleUnknown" xml:space="preserve">
+    <value>Start-up refused: the market '{market}' names the reference-date rule '{rule}', which is not a known rule. The only rule is Utc.</value>
+    <comment>BusinessDefaultsValidator (LLD-4, DOM-101). Args: market, rule.</comment>
+  </data>
+  <data name="BusinessDefaults.LengthRangeInvalid" xml:space="preserve">
+    <value>Start-up refused: {setting} has Min {min} and Max {max}. Min must be at least 1 and no more than Max.</value>
+    <comment>BusinessDefaultsValidator (LLD-4). Args: setting, min, max.</comment>
+  </data>
+  <data name="BusinessDefaults.DeclineReasonCodeDuplicate" xml:space="preserve">
+    <value>Start-up refused: the decline reason code '{code}' is listed more than once in BusinessDefaults:DeclineReasons. List each decline reason once.</value>
+    <comment>BusinessDefaultsValidator (LLD-4). Args: code.</comment>
+  </data>
+  <data name="BusinessDefaults.ExcludedMarketUnknown" xml:space="preserve">
+    <value>Start-up refused: the decline reason '{code}' excludes the market '{market}', which is not listed in BusinessDefaults:Markets.</value>
+    <comment>BusinessDefaultsValidator (LLD-4, SA-Q4). Args: code, market.</comment>
+  </data>
+  <data name="BusinessDefaults.DocumentTypesEmpty" xml:space="preserve">
+    <value>Start-up refused: BusinessDefaults:DocumentTypes is empty. List at least one document type.</value>
+    <comment>BusinessDefaultsValidator (LLD-4).</comment>
+  </data>
+  <data name="BusinessDefaults.DocumentTypeUnknown" xml:space="preserve">
+    <value>Start-up refused: the document type '{code}' in BusinessDefaults:DocumentTypes is not a known document type.</value>
+    <comment>BusinessDefaultsValidator (LLD-4). Args: code.</comment>
+  </data>
+  <data name="BusinessDefaults.AllowedFileKindsEmpty" xml:space="preserve">
+    <value>Start-up refused: BusinessDefaults:AllowedFileKinds is empty. List at least one file kind.</value>
+    <comment>BusinessDefaultsValidator (LLD-4).</comment>
+  </data>
+  <data name="BusinessDefaults.MaxDocumentBytesNotPositive" xml:space="preserve">
+    <value>Start-up refused: BusinessDefaults:MaxDocumentBytes must be more than 0.</value>
+    <comment>BusinessDefaultsValidator (LLD-4).</comment>
+  </data>
+  <data name="BusinessDefaults.MaxDocumentsPerMessageTooSmall" xml:space="preserve">
+    <value>Start-up refused: BusinessDefaults:MaxDocumentsPerMessage must be at least 1.</value>
+    <comment>BusinessDefaultsValidator (LLD-4, H49).</comment>
+  </data>
+  <data name="BusinessDefaults.NotificationTriggerUnknown" xml:space="preserve">
+    <value>Start-up refused: the notification trigger '{trigger}' in BusinessDefaults:NotificationTriggers is not known. Known triggers are Approved, Declined and PaymentConfirmed.</value>
+    <comment>BusinessDefaultsValidator (LLD-4). Args: trigger.</comment>
+  </data>
+  <data name="BusinessDefaults.InSettlementDaysNotPositive" xml:space="preserve">
+    <value>Start-up refused: BusinessDefaults:InSettlementDays must be more than 0.</value>
+    <comment>BusinessDefaultsValidator (LLD-4).</comment>
+  </data>
+  <data name="BusinessDefaults.AgeingBucketsInvalid" xml:space="preserve">
+    <value>Start-up refused: BusinessDefaults:AgeingBuckets must start at 0 days, each bucket must start the day after the previous one ends, and only the last bucket may have no upper limit.</value>
+    <comment>BusinessDefaultsValidator (LLD-4, S1, DOM-95).</comment>
+  </data>
+  <data name="BusinessDefaults.InMotorSurveyorThresholdInvalid" xml:space="preserve">
+    <value>Start-up refused: BusinessDefaults:InMotorSurveyorThreshold must be an amount more than 0 in a currency listed in BusinessDefaults:Currencies (currency given: "{currency}").</value>
+    <comment>BusinessDefaultsValidator (S4, DOM-102). Args: currency.</comment>
+  </data>
+  <data name="BusinessDefaults.ReplayWindowTooShort" xml:space="preserve">
+    <value>Start-up refused: BusinessDefaults:ReplayWindowHours is {hours}, shorter than the token lifetime of {tokenHours} hours (Auth:TokenLifetime). Keep idempotency records at least as long as a token lives.</value>
+    <comment>BusinessDefaultsValidator (LLD-4, SA-02). Args: hours, tokenHours.</comment>
+  </data>
+  <data name="BusinessDefaults.TokenLifetimeInvalid" xml:space="preserve">
+    <value>Start-up refused: Auth:TokenLifetime is missing or is not a positive time span (for example 08:00:00), so BusinessDefaults:ReplayWindowHours cannot be checked.</value>
+    <comment>BusinessDefaultsValidator (LLD-4, SA-02). Never echoes the value.</comment>
+  </data>
+  <data name="Documents.RootPath.NotAbsolute" xml:space="preserve">
+    <value>Start-up refused: Documents:RootPath must be an absolute folder path after environment variables are expanded (for example %LOCALAPPDATA%\ProtectYou\documents on Windows).</value>
+    <comment>DocumentRootValidator (LLD-7, SEC-06). Never echoes the path.</comment>
+  </data>
+  <data name="Documents.RootPath.DriveRoot" xml:space="preserve">
+    <value>Start-up refused: Documents:RootPath must not be the root of a drive. Choose a folder of its own.</value>
+    <comment>DocumentRootValidator (LLD-7, SEC-06). Never echoes the path.</comment>
+  </data>
+  <data name="Documents.RootPath.ProfileFolder" xml:space="preserve">
+    <value>Start-up refused: Documents:RootPath must not be the user-profile folder itself. Choose a folder of its own.</value>
+    <comment>DocumentRootValidator (LLD-7, SEC-06). Never echoes the path.</comment>
+  </data>
+  <data name="Documents.RootPath.InsideRepository" xml:space="preserve">
+    <value>Start-up refused: Documents:RootPath must not be inside a source repository (a folder that holds .git). Choose a folder outside the repository.</value>
+    <comment>DocumentRootValidator (LLD-7, SEC-06). Never echoes the path.</comment>
+  </data>
+  <data name="Documents.RootPath.InsideWebRoot" xml:space="preserve">
+    <value>Start-up refused: Documents:RootPath must not be inside the web root, where files could be served. Choose a folder outside it.</value>
+    <comment>DocumentRootValidator (LLD-7, SEC-06). Never echoes the path.</comment>
+  </data>
+  <data name="ReferenceLabels.Missing" xml:space="preserve">
+    <value>Start-up refused: these configured codes have no label in the default language: {keys}. Add each key to ReferenceLabels.resx, then rebuild.</value>
+    <comment>ReferenceLabelsValidator (LLD-2.11 "Configured-code labels", LD-27; operator English written by Task T3.01b). Args: keys (every missing key, comma-separated).</comment>
+  </data>
+  <data name="BusinessDefaults.ApprovalThresholdCurrencyUnknown" xml:space="preserve">
+    <value>Start-up refused: an approval threshold in BusinessDefaults:ApprovalThresholds names the currency '{currency}', which is not listed in BusinessDefaults:Currencies. Add the currency or correct the threshold.</value>
+    <comment>BusinessDefaultsValidator (LLD-4, Stretch 2). Args: currency.</comment>
+  </data>
+  <data name="BusinessDefaults.ApprovalThresholdDuplicate" xml:space="preserve">
+    <value>Start-up refused: the currency '{currency}' has more than one approval threshold in BusinessDefaults:ApprovalThresholds. Give each currency one.</value>
+    <comment>BusinessDefaultsValidator (LLD-4, Stretch 2). Args: currency.</comment>
+  </data>
+  <data name="BusinessDefaults.ApprovalThresholdAmountInvalid" xml:space="preserve">
+    <value>Start-up refused: the approval threshold of the currency '{currency}' in BusinessDefaults:ApprovalThresholds is not a positive amount within the currency's minor units.</value>
+    <comment>BusinessDefaultsValidator (LLD-4, Stretch 2). Args: currency.</comment>
+  </data>
+</root>

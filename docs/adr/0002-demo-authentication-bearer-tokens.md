@@ -1,6 +1,6 @@
 # ADR-0002: Demo authentication with bearer tokens; auth-test waiver withdrawn
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate. To be reviewed by `devops-security-engineer` (Phase 2e).
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** solution-architect (proposal); product owner (approval).
 - **Related:** H24 (supersedes H7), H17, DOM-40, DOM-62…66, S1, R13; NFR-11; design.md HLD-6.1.
 

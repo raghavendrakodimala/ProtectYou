@@ -1,6 +1,6 @@
 # ADR-0007: PostgreSQL as the database
 
-- **Status:** Proposed (2026-12-15). Records decision H15; accepted when `design.md` is approved at the Phase 2 gate.
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** product owner (H15); solution-architect (justification).
 - **Related:** H15, B7 ("database is a free choice that must be justified"), DOM-14, DOM-18, DOM-39, DOM-50; NFR-05…09, NFR-16; design.md HLD-8.1.
 

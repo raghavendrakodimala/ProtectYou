@@ -1,6 +1,6 @@
 # ADR-0013: Single-origin local hosting of the SPA and API
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate. To be reviewed by `devops-security-engineer` (Phase 2e).
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** solution-architect (proposal); product owner (approval).
 - **Related:** B7, B22, DOM-65, H45; NFR-12i, NFR-16, NFR-18; design.md HLD-3.1, HLD-4.
 
@@ -16,8 +16,8 @@ The workbench runs locally on one Windows machine with documented steps and no d
 4. Kestrel binds to the **loopback interface only**, plain HTTP (declared demo limitation). HTTPS with the .NET development certificate remains possible by configuration without design change. *(Reaffirmed 2026-12-15, SAR-1-04.)* No HTTPS redirection and no HSTS in any environment: the demo host runs in Release outside `Development` and would redirect to an unbound port, and HSTS would persist for `localhost` in the browser.
    *(Added 2026-12-15, SEC-01.)* How loopback is enforced:
    - The Kestrel endpoint is set in configuration to `http://localhost:5080`.
-   - The host **refuses to start** if any bound address is not loopback. This covers overrides through `ASPNETCORE_URLS`, `--urls` or `launchSettings.json`.
-   - `AllowedHosts` is `localhost;127.0.0.1;[::1]`, so any other `Host` gets 400. This is the defence against DNS rebinding from a page open in the demo browser.
+   - The host **refuses to start** if any bound address is not loopback. *(Corrected 2026-12-16, OQ-R7-3a.)* Because `Kestrel:Endpoints` is configured, Kestrel ignores `ASPNETCORE_URLS` and `--urls`, and the Api has no `launchSettings.json`. The binding can change only through `Kestrel:Endpoints:<name>:Url` (in appsettings, as `Kestrel__Endpoints__Http__Url`, or as `--Kestrel:Endpoints:Http:Url=`), extra endpoints included. The check reads the addresses actually bound, so it catches every one of these.
+   - `AllowedHosts` is `localhost;127.0.0.1;[::1]`, so any other `Host` gets 400. This is the defence against DNS rebinding from a page open in the demo browser. *(Clarified 2026-12-16, OQ-R7-3d.)* This is the framework's host filter, which wraps the whole application pipeline and runs before the exception handler; the refusal is the framework's empty 400, the one response that is not `ProblemDetails` (design.md HLD-4, HLD-6.2).
    - `ng serve` keeps its defaults (localhost binding, host check on). It is never run with `--host 0.0.0.0` or `--disable-host-check`.
 5. Host CLI verbs on the same binary: `migrate` and `reseed` (dev only); no HTTP endpoint for reseeding. *(Amended 2026-12-15, SEC-02.)* There are two named environments:
    - `Development`: `dotnet run` and integration tests; OpenAPI is mapped.

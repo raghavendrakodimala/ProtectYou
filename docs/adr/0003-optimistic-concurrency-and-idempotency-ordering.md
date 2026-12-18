@@ -1,8 +1,9 @@
 # ADR-0003: Optimistic concurrency and idempotency ordering
 
-- **Status:** Proposed (2026-12-15). Accepted when `design.md` is approved at the Phase 2 gate.
+- **Status:** Accepted (2026-12-17). Proposed 2026-12-15; accepted when the Phase 2 design gate passed.
 - **Deciders:** solution-architect (proposal); product owner (approval).
 - **Related:** DOM-11, DOM-49, DOM-50, DOM-51, DOM-58, DOM-72, R8, R9, R19, B11, OR-2; NFR-05, NFR-06; design.md HLD-6.3.
+- **Amended by:** ADR-0016 (2026-12-16, H54, decided by solution-architect). The ordering is unchanged. Cancellation is honoured up to the domain decision; once the unit of work starts it completes without the request token. A 504 `REQUEST_TIMEOUT` on a state-changing request is an unknown outcome for the SPA, retried with the same idempotency key.
 
 ## Context
 
