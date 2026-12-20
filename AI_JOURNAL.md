@@ -4,18 +4,20 @@ A running log of how AI was directed, challenged and overridden during this asse
 Roles: the human is the candidate. "Orchestrator" is the main Claude Code session; it delegates to specialist agents (`insurance-domain-expert`, `business-analyst`, `solution-architect`, and so on) defined in `.claude/agents/`.
 Split of authorship (decision H19, revised twice): the AI drafts the factual log (*AI-drafted*: intent, output, files, decisions). The candidate is not an insurance domain expert, so for each reason and reflection the AI also drafts a plain-language explanation of the "why" (**AI draft of the why**). The candidate rewrites it in their own words under **Your words**. Entries with both are marked *AI-assisted, human-edited*. Delete each AI draft once your own words replace it, or keep it and say what you changed.
 
+Time spent: about a week in total (the candidate's estimate), with dedicated, consistent time needed to make progress. Per-entry times are not recorded; each entry points here.
+
 ---
 
 ## 001 — Domain-first start
-- **Date:** 2026-12-14 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-14 · **Your time:** see total above · *AI-assisted, human-edited*
 - **Intent:** Before any requirements, have an insurance claims SME agent read the whole client brief and draft the domain and business rules. The brief is "deliberately underspecified", so the domain model is the first decision, not an afterthought.
 - **AI output:** `insurance-domain-expert` produced `specs/00-domain-rules.md`: a brief extract with page references, a glossary, 52 domain rules (DOM-01…52) covering lifecycle, reserves and payments, currency, cover, documents, repairer messages, caseload flags, audit, personal data and concurrency, plus 15 known gaps, 12 questions and 18 domain risks.
 - **Human direction:** chose a domain-first order: SME rules → interview → requirements.
 - **AI draft of the why:** The brief leaves the business rules open on purpose, so the panel is testing whether the candidate can turn a vague ask into rules a real adjuster would recognise. Writing requirements first would have meant guessing those rules inside each user story. Getting an insurance specialist to write them first gives one agreed source that every later document must follow, and makes the domain choices easy to defend in the role-play.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** The brief asked for a web application and left the choice of technology to me. I noticed it was in the insurance domain. For any business that needs technology to drive it, the key thing is domain knowledge. First you understand the domain, its key terms and glossary, and the general business rules of that domain. I am not a domain expert, so I took help from AI and created a domain SME agent, which helped me understand the business rules. The whole application revolves around domain-specific rules, so Domain-Driven Design is the architecture that fits here. That is why I started with the insurance domain rules before the code: the requirements must follow the business rules.
 
 ## 002 — Challenging the SME draft (AI caught AI)
-- **Date:** 2026-12-14 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-14 · **Your time:** see total above · *AI-assisted, human-edited*
 - **Intent:** Review the SME draft critically before asking the human anything.
 - **Orchestrator review (§7, OR-1…OR-9):**
   - most of the 52 rules were tagged MVP, too much for a 4-hour build;
@@ -33,10 +35,10 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Brief verification (§0):** all quotes and page numbers correct, but seven SME opinions were tagged as brief facts. The brief's questions on service boundaries, sync vs async, slow responses and data freshness, and the README's "how to run" and "design decisions" items, were missing or thin. This added DOM-55…60.
 - **Outcome:** 50 exact edits applied (E1–E50); the review text was later folded into `specs/00-domain-rules.md` (see its revision table).
 - **AI draft of the why:** An AI expert can sound confident and still be wrong. Its first draft gave "reserve" two meanings, which would have produced wrong money figures. Asking it to re-check its own work, and then to re-check against the original brief, caught errors before any code existed, when they cost nothing to fix. It also separated what the client actually said from the expert's opinions, which matters when the panel asks "where does the brief say that?".
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** A term in a domain can have more than one meaning, depending on the context. To understand what a term means to different departments in the same domain, we need to record its definition in each context. In the first pass the AI agent records the definitions. A second pass is needed to check what was recorded and correct the mistakes. I asked for the re-check against the brief so that anything missed could be found and put right.
 
 ## 003 — Domain and project decisions (interview)
-- **Date:** 2026-12-14 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-14 · **Your time:** see total above · *AI-assisted, human-edited*
 - **Format:** five structured interview rounds, highest build impact first; all answers recorded in `specs/00-domain-rules.md` §10 (H1–H20).
 - **Decisions:**
   - budget: 4 h build, with spec time not counted;
@@ -57,17 +59,17 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Where the human went with the AI:** every domain question followed the SME recommendation as revised by the re-review.
 - **Where the human chose differently from the AI's suggestion:** the journal. The AI recommended that it log facts only and the human write the reasoning; the human chose to have the AI draft everything.
 - **AI draft of the why:** Each answer followed the expert because the candidate is not an insurance specialist and the expert's recommendations had already been challenged and corrected (entry 002). The candidate's own judgement went into the project choices: how much time to spend, what to leave out, and how to run the work. Asking the highest-impact questions first meant the decisions that shape the most code were settled before anything else.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** I followed the expert's recommendations because they were valid and should be taken into account. The decisions on budget, scope, stack and how far to expand the brief were my own.
 
 ## 004 — Architecture direction: domain-driven design
-- **Date:** 2026-12-14 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-14 · **Your time:** see total above · *AI-assisted, human-edited*
 - **Human direction:** adopt domain-driven design. Business rules drive the technology; when market rules change, the architecture should absorb the change without breaking existing functionality. The `solution-architect` must take this up when the architecture foundations are laid (Phase 2). Recorded as H21.
 - **AI note for the architect discussion:** DDD here means an isolated domain model (claim aggregate, value objects such as Money and DateOfLoss, domain errors, policies and thresholds as configuration). It does not mean heavy infrastructure. The architect should weigh tactical patterns against the 4 h budget and record the result in an ADR.
 - **AI draft of the why:** Insurance rules change by country and over time, for example new thresholds, new regulators or new currencies. If those rules are scattered through screens and database code, each change risks breaking something. Keeping the rules in one central part of the code, in the business's own language, means a market change touches one place and is easy to test. The caution is not to over-build: the architect should use only the parts of domain-driven design that pay off in a small app.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** We are working in the insurance domain, so the application should depend on the business rules, not on the technology or on any particular architectural pattern.
 
 ## 005 — SME review of the human's answers
-- **Date:** 2026-12-14 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-14 · **Your time:** see total above · *AI-assisted, human-edited*
 - **Intent:** The human is not a domain expert, so the `insurance-domain-expert` reviewed all answers H1–H21 against the 60 domain rules before requirements.
 - **AI output:** an answers review (applied in `specs/00-domain-rules.md`). The verdict was ready for Phase 1 with conditions. Seven conflicts were found in combining the SME's own earlier recommendations:
   - the "assignee only" rule blocked Pick up and Reopen;
@@ -84,10 +86,10 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
   - H23: confirmation plus file-note workaround for mistaken payments, with Void as stretch item 1;
   - all consistency fixes accepted (E51–E83, plus field defaults in §3.13).
 - **AI draft of the why:** Being honest about not being a domain expert, the candidate asked the expert to check the candidate's own answers rather than assume they were right. The fixes were accepted because each one closed a real gap, for example an absent adjuster's claims being frozen, or a wrong payment that could never be corrected. On the journal, the candidate accepted the advice that the reasons must be in their own words, because the panel will ask them to explain each decision.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** I feel good when an expert corrects my answers. Sometimes I am only partly right, and sometimes I am wrong. Experts recognise this, and by correcting my answers they help me grow. I agree that the reasons in this journal should be in my own words. They tell the hiring panel a lot about how I think, reason and make judgements as I carry the development of the task forward.
 
 ## 006 — Plain-language briefing and a scope change
-- **Date:** 2026-12-15 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-15 · **Your time:** see total above · *AI-assisted, human-edited*
 - **Intent:** The candidate asked for the client ask and the expert's decisions in plain language, then changed the scope after reading it.
 - **Human direction (scope change):**
   - a login page with dummy credentials instead of the adjuster picker;
@@ -118,13 +120,13 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Your words:** _(human-written — to fill in)_
 
 ## 007 — One domain document
-- **Date:** 2026-12-15 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-15 · **Your time:** see total above · *AI-assisted, human-edited*
 - **Human direction:** keep a single Markdown file for the domain rules. The three SME review files were removed from `specs/`; every fix they proposed was already applied to `specs/00-domain-rules.md`, which now opens with a revision table pointing to the commits that hold the full review texts.
 - **AI draft of the why:** One binding document means every agent and reviewer reads the same rules, with no risk of building from an old review's superseded wording. The evidence of how the AI was challenged is not lost: the revision table summarises each review, and git keeps the full texts.
 - **Your words:** _(human-written — to fill in)_
 
 ## 008 — Business-only rules, system design notes, and a workflow check
-- **Date:** 2026-12-15 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-15 · **Your time:** see total above · *AI-assisted, human-edited*
 - **Human direction:**
   - rewrite the domain rules so they are easy to understand;
   - keep only insurance business rules in them and move all software detail (login mechanics, storage, error codes, architecture, process decisions) into `specs/00-system-design-notes.md`;
@@ -146,7 +148,7 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Your words:** _(human-written — to fill in)_
 
 ## 009 — Regulatory research, role boundaries, and the Phase 1 SRS
-- **Date:** 2026-12-15 · **Your time:** _(fill in)_ · *AI-drafted log*
+- **Date:** 2026-12-15 · **Your time:** see total above · *AI-drafted log*
 - **Research:** the SME researched the unconfirmed assumptions, and a separate agent read primary sources directly. Corrections found:
   - India surveyor threshold INR 50,000 on loss before excess (was 20,000 on net reserve);
   - India settlement clock runs from the final survey report;
@@ -165,7 +167,7 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Your words:** _(human-written — to fill in)_
 
 ## 010 — Phase 2 design, review loop and approval
-- **Date:** 2026-12-15 to 2026-12-16 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-15 to 2026-12-16 · **Your time:** see total above · *AI-assisted, human-edited*
 - **AI output:**
   - `solution-architect` wrote the high-level design (context, component and deployment UML, layering, technology choices, performance and security targets) with ADR-0001 to ADR-0014;
   - `lead-engineer` wrote the low-level design (domain classes, state machines, sequence diagrams, data model, API contracts, Angular state tree);
@@ -178,7 +180,7 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Your words:** _(human-written — to fill in)_
 
 ## 011 — Phase 3 start, display text in resource files (H52) and a parallel team (H53)
-- **Date:** 2026-12-16 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-16 · **Your time:** see total above · *AI-assisted, human-edited*
 - **AI output (implementation):** T0.01–T0.05 built one at a time by `full-stack-engineer`, each checked with its proof command and `/verify-sdd-slice`. Small issues found along the way (a placeholder start-up file, the test runner on SDK 11, start-up settings details) were ruled on by `lead-engineer` and approved by `software-architect` before commit. T0.06 stopped itself when H52 landed, because its message was written in code.
 - **Human direction:**
   - H52: no hard-coded user-displayed text. API errors, screen text, start-up messages, letters and the labels of configured business codes all live in resource files; English now, ready for more languages. The human chose to move the configured labels too, accepting a rebuild to change them, and had requirements FR-125, NFR-15 and VN-01 reworded (revision 2.2).
@@ -188,7 +190,7 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Your words:** _(human-written — to fill in)_
 
 ## 012 — Runtime concerns (H54), the Phase 3 gate (H55) and a credentials shortcut withdrawn (H56)
-- **Date:** 2026-12-16 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-16 · **Your time:** see total above · *AI-assisted, human-edited*
 - **Human direction (H54):** use modern C# and .NET 11 features (records, record structs, runtime-async) where they fit, and have engineers handle concurrency, logging, global exception handling and rate limiting.
 - **AI output:**
   - The solution architect wrote HLD-6.16 and ADR-0016: built-in rate limiter and request timeouts, one global exception handler, source-generated structured logging, cancellation rules, generally available language features only, and no new package.
@@ -200,7 +202,7 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Your words:** _(human-written — to fill in)_
 
 ## 013 — Running a parallel AI team, and where the human corrected it
-- **Date:** 2026-12-16 to 2026-12-17 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-16 to 2026-12-17 · **Your time:** see total above · *AI-assisted, human-edited*
 - **What happened:**
   - Up to 10 engineer agents worked at once, each in its own git worktree, and merged one at a time. Each merge was checked against its task's proof command.
   - QA agents wrote the Playwright end-to-end specs in parallel.
@@ -215,7 +217,7 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Your words:** _(human-written — to fill in)_
 
 ## 014 — Stretch features, clean code, a new layout and the squash
-- **Date:** 2026-12-17 to 2026-12-18 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-17 to 2026-12-18 · **Your time:** see total above · *AI-assisted, human-edited*
 - **What was built:** S1 manager dashboard, S2 approval of large payments, S3 simulated claimant email, S4 India surveyor advisory, and the 5,000-claim stress dataset.
 - **Mistakes the AI made and caught before merge:**
   - A record's members were in the wrong order, which would have broken the agreed field order of the payment summary.
@@ -231,7 +233,7 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Your words:** _(human-written — to fill in)_
 
 ## 015 — CI catches what local runs missed
-- **Date:** 2026-12-18 · **Your time:** _(fill in)_ · *AI-drafted log*
+- **Date:** 2026-12-18 · **Your time:** see total above · *AI-drafted log*
 - **First CI run:** 1 of 1,797 integration tests failed. A migration test stepped the database back, and its outcome depended on which tests had run before it: rows left by the payment-approval tests broke an older constraint. Locally the tests ran in groups, so the order never exposed it. Fixed by resetting the test database first.
 - **The AI tried a shortcut and was stopped:** to keep the history at one commit, the orchestrator tried to amend the commit and force-push. The permission classifier blocked the force-push, so the fix went in as a normal commit. Force pushes are now blocked by a project hook as well (entry 016).
 - **A random failure:** later a sign-in test failed once. It checked that the response did not echo the value "42", and the random trace ID in the response happened to contain "42". The test now ignores the trace ID.
@@ -239,7 +241,7 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Your words:** _(human-written — to fill in)_
 
 ## 016 — Auditing the AI set-up itself, and independent reviews that found a real bug
-- **Date:** 2026-12-18 · **Your time:** _(fill in)_ · *AI-assisted, human-edited*
+- **Date:** 2026-12-18 · **Your time:** see total above · *AI-assisted, human-edited*
 - **Human direction:** compare the Claude Code set-up against a Claude architecture study guide (CCAR-F) and fix the gaps.
 - **Gaps found and fixed:**
   1. No independent audit or QA had covered the work merged after the S1 dashboard.
@@ -255,7 +257,7 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Your words:** _(human-written — to fill in)_
 
 ## 017 — Measuring performance, including a miss
-- **Date:** 2026-12-18 · **Your time:** _(fill in)_ · *AI-drafted log*
+- **Date:** 2026-12-18 · **Your time:** see total above · *AI-drafted log*
 - **AI output:** QA measured first load with Lighthouse and API cold start:
   - Largest Contentful Paint was 0.81–0.94 s against budgets of 1.5 s (warm) and 2.5 s (cold).
   - Cold start was **6.0 s against a 5 s target**: about 3.4 s goes on the first database connection and model building, and 1.1 s on the first request.
@@ -265,7 +267,7 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Your words:** _(human-written — to fill in)_
 
 ## 018 — Preparing the submission against the brief
-- **Date:** 2026-12-18 · **Your time:** _(fill in)_ · *AI-drafted log*
+- **Date:** 2026-12-18 · **Your time:** see total above · *AI-drafted log*
 - **Human direction:** check the brief's guiding questions, deliverables, submission instructions and walkthrough format against the repository.
 - **Findings:**
   - The guiding questions were answered, but spread across a long design document.
@@ -279,7 +281,7 @@ Split of authorship (decision H19, revised twice): the AI drafts the factual log
 - **Your words:** _(human-written — to fill in)_
 
 ## 019 — Reflection: AI's effect on pace and quality
-- **Date:** 2026-12-18 · **Your time:** _(fill in)_ · *Facts AI-drafted; the reflection must be the candidate's own*
+- **Date:** 2026-12-18 · **Your time:** see total above · *Facts AI-drafted; the reflection must be the candidate's own*
 - **Facts for the reflection:**
   - **Elapsed time:** 2026-12-13 to 2026-12-18.
   - **Estimated effort:** about 13–18 h, well over the brief's 5 h cap, declared in the README (H31).
