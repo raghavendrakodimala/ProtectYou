@@ -117,13 +117,13 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
   - cost types now (the SME suggested deferring them unless Tier C);
   - exceeding the time cap (the orchestrator flagged the conflict with the brief).
 - **AI draft of the why:** The original "known gaps" list left out things a real claims operation can't run without: knowing who is acting, money actually moving, customers being told about decisions, and the excess being applied. Simulating them shows the panel these flows are understood, not skipped. Cost types were brought forward because the expert said they are cheap to build in now and expensive to add later. Going past the time cap is a deliberate trade-off: a more complete and realistic workbench in exchange for declaring the overrun openly, rather than hiding it or cutting core flows. India replaces Singapore so the count still matches the brief's "six markets" while adding a market with distinctive rules (Indian number formatting, IRDAI).
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** I wanted to extend the application from a basic MVP so that it simulates a real application. The login screen, payments, emails, excess and dashboards should show a deep study and understanding of the domain and the business. I added cost types from the start because I wanted them in the application, and if the expert suggests corrections later, they are easy to change without introducing regressions. At first I expected to complete the MVP within the 5-hour window, but I decided to take it forward as a full implementation.
 
 ## 007 — One domain document
 - **Date:** 2026-12-15 · **Your time:** see total above · *AI-assisted, human-edited*
 - **Human direction:** keep a single Markdown file for the domain rules. The three SME review files were removed from `specs/`; every fix they proposed was already applied to `specs/00-domain-rules.md`, which now opens with a revision table pointing to the commits that hold the full review texts.
 - **AI draft of the why:** One binding document means every agent and reviewer reads the same rules, with no risk of building from an old review's superseded wording. The evidence of how the AI was challenged is not lost: the revision table summarises each review, and git keeps the full texts.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** Domain rules are the key to any business. They should be kept in one place, and every other layer of the application revolves around them.
 
 ## 008 — Business-only rules, system design notes, and a workflow check
 - **Date:** 2026-12-15 · **Your time:** see total above · *AI-assisted, human-edited*
@@ -145,7 +145,7 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
   - decline reason plus a customer-facing explanation;
   - new decline reason InformationNotProvided.
 - **AI draft of the why:** Business people must be able to read and challenge the rules without wading through software terms, and developers need the technical detail in one place they can design from. Splitting the two keeps each readable. The workflow check matters because rules written topic by topic can each look right while the journey between them breaks. Walking a claim end to end, including awkward cases like an absent colleague or a failed payment, is how those breaks show up before any code exists.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** Having the expert walk through the whole claim workflow gives us complete feedback, instead of limiting it to individual business rules.
 
 ## 009 — Regulatory research, role boundaries, and the Phase 1 SRS
 - **Date:** 2026-12-15 · **Your time:** see total above · *AI-drafted log*
@@ -164,7 +164,7 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
   - H43 Manager starts on All open claims;
   - H44 payment approval (stretch 2), researched against real insurers' authority limits;
   - H45 performance targets: the human challenged the analyst's 2-second target as too slow; the solution architect agreed and set 200–300 ms for server responses, with realistic exceptions for first load and uploads.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** I wanted the application to be built with feedback from every kind of expertise, so I needed agents who are specialists in their own fields. The general expectation of any application is a response in milliseconds, and most industries set the response time at 200 to 300 ms in their non-functional requirements.
 
 ## 010 — Phase 2 design, review loop and approval
 - **Date:** 2026-12-15 to 2026-12-16 · **Your time:** see total above · *AI-assisted, human-edited*
@@ -177,7 +177,7 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
   - `project-manager` wrote `tasks.md` (110 MVP tasks and 12 stretch tasks); `lead-engineer` audited it, asked for changes, and passed it on re-audit.
 - **Human decisions:** H46–H51 (dashboard period, reopen reasons with total, period by reported date, up to 3 documents per repairer message, re-approval of a reopened claim, warning when excess is due but not deducted). The repository was moved out of OneDrive before implementation. Phase 2 approved on 2026-12-16.
 - **AI draft of the why:** Separating the people who write the design from the person who reviews it means mistakes are caught by someone who did not make them. Each review round found real problems that would otherwise have reached the code. Breaking the work into small tasks, each with a command that proves it works, means progress can be checked step by step and nothing is built that the design does not name.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** Yes, it was worth it. No application can survive on its initial design; it changes over time.
 
 ## 011 — Phase 3 start, display text in resource files (H52) and a parallel team (H53)
 - **Date:** 2026-12-16 · **Your time:** see total above · *AI-assisted, human-edited*
@@ -187,7 +187,7 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
   - H53: build with 10 engineers in parallel, 5 on the screens and 5 on the backend, managed by the lead engineer and the orchestrator.
 - **AI output (design):** the solution architect wrote HLD-6.15 and ADR-0015; the lead engineer wrote LLD revision 7/7.1; the software architect asked for changes once (10 findings) and approved round 2; the domain expert corrected the letter texts, decline-reason labels, complaints lines and 16 of 48 error titles; security approved; the project manager restructured `tasks.md` into two tracks and waves, and the lead engineer's audit found 19 dependency gaps that the old one-at-a-time rule had hidden. The build estimate rose to about 11–14.5 h (H52 adds about 3–5 h).
 - **AI draft of the why:** Keeping words out of code means wording can be reviewed and changed in one place, and a second language later becomes a translation job instead of a code change. Routing a mid-build change back through design and review is slower in the moment, but it is what stopped the parallel plan from letting tasks start before the things they depend on existed.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** Messages and text shown to users should not be hard-coded as strings in the code. They may change over time, and such small changes should not disturb the code. I used parallel engineers to make faster progress and speed up development.
 
 ## 012 — Runtime concerns (H54), the Phase 3 gate (H55) and a credentials shortcut withdrawn (H56)
 - **Date:** 2026-12-16 · **Your time:** see total above · *AI-assisted, human-edited*
