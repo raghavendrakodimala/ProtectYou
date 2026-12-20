@@ -199,7 +199,7 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
 - **Where the human chose:** runtime-async stays off; rate limiting is built, with permissive limits (this reverses an earlier "declare it as a gap" decision, RK-7). The H54 changes and four screen decisions were approved at the H55 gate. The estimate rose to about 13–18 h.
 - **H56, a shortcut withdrawn:** the human first wanted to type the database login into `appsettings.json`. The AI added a placeholder, then moved the credentials into dotnet user-secrets once they were entered. The approved security design keeps passwords out of the repository, and a later `.claude` hook (entry 016) now blocks a password written into these files.
 - **AI draft of the why:** Rate limiting, timeouts and a single error handler are what keep a service usable when something goes wrong, so they belong in the design even for a demo. Preview features were left off because a demo that breaks on an SDK update is worse than one that uses older syntax. The credentials episode shows the value of a written design: the quick route was tempting, but the design already said where secrets go, so the fix was a move, not a debate.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** I wanted to use the latest features and get their benefits in the application. I wanted runtime-async because it avoids the state machine, but I left it off because it is still a preview feature.
 
 ## 013 — Running a parallel AI team, and where the human corrected it
 - **Date:** 2026-12-16 to 2026-12-17 · **Your time:** see total above · *AI-assisted, human-edited*
@@ -214,7 +214,7 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
   - The solution architect's repository layout mixed code, documents and specs at the top level. The human called it out, and the layout was cleaned up (and moved again in entry 014).
   - The project-manager agent stalled mid-task. The human noticed, and the orchestrator restarted it.
 - **AI draft of the why:** Parallel agents cut elapsed time, but only because each one had an isolated worktree, a single task and a proof command. Without those, ten agents editing one tree would have broken each other's work. Keeping the design-gap reviews while lightening everything else traded speed for safety only where it was cheap. The layout complaint is a reminder that an agent can follow its brief and still produce something a person finds hard to navigate.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** Expensive models take a long time to reason through. The engineers had to work to the instructions of the lead engineer and the coordinator, so I felt an expensive model was unnecessary. The design reviews were already finalised, so no change to the design was needed at that point. The folder structure was poorly organised, and I wanted to improve it for easier navigation. That taught me that supervising agents are better at allocating tasks and getting the work done within the given time frame.
 
 ## 014 — Stretch features, clean code, a new layout and the squash
 - **Date:** 2026-12-17 to 2026-12-18 · **Your time:** see total above · *AI-assisted, human-edited*
@@ -230,7 +230,7 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
   - Squash Phase 3 into one commit, push the phase branches, and merge into `main` without pull requests.
 - **Cost of the squash, owned:** the per-task commit history of Phase 3 is gone; the backup tags were deleted at the human's request. The per-task record (each task, its proof command and result) is kept in `specs/features/claims-workbench/tasks.md`.
 - **AI draft of the why:** The squash kept `main` readable as a story of phases, but it removed the step-by-step evidence the assessment brief asks for. The trade-off was accepted because the task list keeps that evidence in a more readable form, and every change after the squash is a normal commit.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** Clean-code principles help reviewers understand the code, instead of asking why it was written this way. The ask was a meaningful commit history, so I chose one commit per phase. I skipped pull requests because there is no human reviewer to do meaningful reviews and give feedback.
 
 ## 015 — CI catches what local runs missed
 - **Date:** 2026-12-18 · **Your time:** see total above · *AI-drafted log*
@@ -238,7 +238,7 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
 - **The AI tried a shortcut and was stopped:** to keep the history at one commit, the orchestrator tried to amend the commit and force-push. The permission classifier blocked the force-push, so the fix went in as a normal commit. Force pushes are now blocked by a project hook as well (entry 016).
 - **A random failure:** later a sign-in test failed once. It checked that the response did not echo the value "42", and the random trace ID in the response happened to contain "42". The test now ignores the trace ID.
 - **AI draft of the why:** Tests that pass locally can still hide order and timing assumptions; an independent CI run is a second reviewer that does not share the author's habits. The blocked force-push is a small example of why safety rules belong in tooling rather than in the agent's good intentions.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** When CI caught failures, I took it that there were real failures in the code. Without local runs, there is no point in running CI builds.
 
 ## 016 — Auditing the AI set-up itself, and independent reviews that found a real bug
 - **Date:** 2026-12-18 · **Your time:** see total above · *AI-assisted, human-edited*
@@ -254,7 +254,7 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
   - The lead engineer's fresh audit found a **blocker the implementing engineer had missed**: approving or rejecting a payment left the payment number out of the idempotency fingerprint. A reused key on a second payment would have replayed the first decision. It was fixed, with tests that fail without the fix.
   - QA found six acceptance criteria with no automated test, and one test whose title named the wrong criterion. All were closed; one more (approvals do not expire) was added later. Every S1–S4 criterion now has a test.
 - **AI draft of the why:** The engineer who wrote the approval endpoints also wrote their tests, and both shared the same blind spot. A reviewer with no stake in the code found it in one read. The same logic applies to the set-up: rules the AI "should" follow fail some of the time, while a hook fails never.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** I studied the guide first and then focused on the AI set-up, which is useful for developing the application. It showed me that independent reviews are necessary to catch bugs. Human and AI engineers both make mistakes, and those should be put right as early as possible.
 
 ## 017 — Measuring performance, including a miss
 - **Date:** 2026-12-18 · **Your time:** see total above · *AI-drafted log*
@@ -264,7 +264,7 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
   - QA also found that static files are sent with `no-store`, so a returning browser downloads the bundle again.
 - **Human decision:** record the figures honestly in the README and list both fixes under "What next". They were not built, because both are design changes.
 - **AI draft of the why:** A miss that is measured and explained is worth more to a reader than a target quietly dropped. The cold-start requirement was "report only", so recording it is meeting the requirement, and the README names the likely fix.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** I want to fix it, but not now, because we need to submit this project as soon as possible.
 
 ## 018 — Preparing the submission against the brief
 - **Date:** 2026-12-18 · **Your time:** see total above · *AI-drafted log*
@@ -278,7 +278,7 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
   - The README gained a "guiding questions" section, the main alternative for each ADR, and a note on the commit history.
   - The walkthrough was rewritten into the brief's four parts, with a "why not X?" crib sheet.
   - Journal entries 012–019 were drafted.
-- **Your words:** _(human-written — to fill in)_
+- **Your words:** Both are important: checking the repository and checking the brief's deliverables. But what matters most is what you take into account after studying the brief.
 
 ## 019 — Reflection: AI's effect on pace and quality
 - **Date:** 2026-12-18 · **Your time:** see total above · *Facts AI-drafted; the reflection must be the candidate's own*
@@ -298,4 +298,8 @@ Time spent: about a week in total (the candidate's estimate), with dedicated, co
     - the 2-second performance target (009);
     - the repository layout (013);
     - the stalled agent (013).
-- **Your words — reflection on AI's impact on delivery pace and quality:** _(human-written — to fill in. Questions to answer honestly: what would have taken longer without AI, and what took longer because of it? Where did you trust it too much or too little? What would you set up differently next time?)_
+- **Your words — reflection on AI's impact on delivery pace and quality:**
+  - It would definitely have taken longer without AI, because a human is usually slower than AI.
+  - Phase 3 took longer and got harder because, when building a real product, every stakeholder needs to be involved, and that changes the initial plans and designs.
+  - I trusted AI neither too much nor too little: I reviewed its decisions and suggestions and gave feedback at every phase.
+  - Next time I would definitely set up a detailed plan rather than going straight to execution.
